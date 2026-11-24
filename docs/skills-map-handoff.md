@@ -16,7 +16,7 @@
 2. **Make selection work both ways.** Selecting Siemens NX reveals NASA; selecting ParkSense reveals its CAD, firmware, and circuit relationships. A single selection controls the whole section.
 3. **Explain each claim.** Below the map, show one concise usage statement, a thumbnail when available, and separate links to the project and original artifact.
 4. **Label evidence strength.** Use plain labels such as `Drawing`, `Report`, `Prototype photo`, or `Resume scope`. A resume claim must not look like a downloadable drawing or source-code archive.
-5. **Separate unlinked skills.** EES, Java, and Fusion 360 have no project connections. Selecting one shows its coursework or prior-experience context and leaves the project rail neutral. (Updated 2026-11-17: Onshape and MATLAB are now project-linked.)
+5. **Separate unlinked skills.** EES, Java, and Fusion 360 have no project connections. Selecting one shows its coursework or prior-experience context and leaves the project rail neutral. (Updated 2026-11-17: Onshape is project-linked. 2026-11-20: MATLAB is coursework-only, ME 2850.01.)
 6. **Keep mobile direct.** At narrow widths, replace connection lines with selected project chips and the same evidence panel. All information must remain understandable without lines, animation, or hover.
 
 ## Layout and visual treatment
@@ -46,7 +46,6 @@ Every connection needs a supported usage statement. An artifact can support a pr
 | SolidWorks | OSU Marion | UTM design, 5+ iterations, CAD/part documentation, BOM and assembly-plan scope are listed in `/assets/Gautham Subramanian-Resume.pdf`. Separate revision CAD, BOM, and assembly drawings are not published. |
 | SolidWorks / engineering drawings | Deadbolt coursework | Dimensioned part and subassembly drawings. `/assets/all finished engineering stuff/Deadbolt Subassembly DRAWING_AS_PDF.PDF`, `/assets/all finished engineering stuff/Dial_G10_Lock Drawing.pdf`, `/assets/all finished engineering stuff/Front_Plate G10.pdf`. |
 | LabVIEW | GearLab | Fatigue-rig operation and testing workflow. `/assets/Project Presentation-Rotating Beam Fatigue.pdf`; resume supports tool usage. Do not imply a downloadable LabVIEW program. |
-| MATLAB | GearLab | User-confirmed 2026-11-17: MATLAB builds the S-N curve from the RBF test data. Preview `/assets/gearlab/sn-figure.png`, original the fatigue presentation PDF. Do not imply published MATLAB scripts. |
 | Fatigue testing | GearLab | Rotating-beam results and calibration. `/assets/gearlab/sn-figure.png`, `/assets/gearlab/calibration-figure.png`; full presentation available separately. |
 | Metrology / microscopy | GearLab | Specimen inspection and surface/geometry checks. Resume and fatigue presentation support the work; select the matching artifact or use `Resume scope` when no specific image proves the practice. |
 | Arduino / C++ | ParkSense | Ultrasonic sensing, control logic, and feedback. `/assets/Parksense stuff/ME2900 Prototype Report.pdf`, `/assets/Parksense stuff/Prototype Circuit schematic.png`. Label the report accurately; a standalone firmware source file is not published. |
@@ -58,7 +57,7 @@ Every connection needs a supported usage statement. An artifact can support a pr
 
 ### Claim limits
 
-- EES, Java, and Fusion 360 have no project edges. User-confirmed context (2026-11-17): EES in Thermodynamics (ME 3501) at Ohio State for property evaluation and cycle analysis; Fusion 360 in high school LEGO Mindstorms enclosure projects for custom 3D-printed housings; Java through AP Computer Science A in high school and at past HackOHI/O hackathons. MATLAB links only to GearLab (S-N curve from RBF data); it also appears in ME 2850.01 coursework, which the map does not show.
+- EES, Java, and Fusion 360 have no project edges. User-confirmed context (2026-11-17): EES in Thermodynamics (ME 3501) at Ohio State for property evaluation and cycle analysis; Fusion 360 in high school LEGO Mindstorms enclosure projects for custom 3D-printed housings; Java through AP Computer Science A in high school and at past HackOHI/O hackathons. MATLAB links only to ME 2850.01 coursework (Classwork entry). Removed 2026-11-20: no MATLAB-GearLab edge.
 - Bambu Studio edges are user-confirmed, not file-backed except the EchoVision enclosure photo. Do not attribute a print to a specific printer model without a record.
 - ParkSense's report uses the name EchoCar and describes cardboard housing. CAD screenshots establish enclosure design, not a verified printed enclosure build.
 - The NASA concept involved a 15-person team. Individual mechanical design contributions must remain distinct from the team's deliverables and PDR milestone.
@@ -95,7 +94,7 @@ Render SVG connections as decorative `aria-hidden="true"`, `focusable="false"`, 
 
 1. On a fresh load, no selected node or open preview appears. No heavy image or PDF is fetched before it is requested; selection uses a thumbnail first.
 2. Siemens NX selects NASA only. ParkSense selects only its supported CAD, Arduino/C++, HC-SR04, and timing relationships. All selection directions produce matching usage copy and valid project/original links.
-3. EES, Java, and Fusion 360 show their context and no project edge; MATLAB links GearLab (S-N curve); Onshape links ParkSense and GearLab; Bambu Studio links EchoVision, ParkSense and GearLab; Python appears nowhere. Honda, future skills, fabricated UTM revision decisions, and standalone firmware downloads are absent from evidence claims.
+3. EES, Java, and Fusion 360 show their context and no project edge; MATLAB links Classwork (ME 2850.01) only, never GearLab; Onshape links ParkSense and GearLab; Bambu Studio links EchoVision, ParkSense and GearLab; Python appears nowhere. Honda, future skills, fabricated UTM revision decisions, and standalone firmware downloads are absent from evidence claims.
 4. At 390×844, the section has no horizontal overflow; project chips and evidence text remain readable; controls are at least 44 px high. At desktop widths, edges align with their nodes after resize and zoom.
 5. Tab, Shift+Tab, Enter, and Space reach/operate every node and evidence choice. Selected state is visible without color alone; full originals remain keyboard-accessible. Decorative SVG never enters the accessibility tree.
 6. Reduced motion produces no line-drawing animation. Missing preview paths fall back safely; long labels do not overlap; no console/page errors occur. Hero animation, GearHub geometry, and scroll theme behavior remain unchanged.

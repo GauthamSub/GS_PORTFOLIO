@@ -1,6 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
-import { control } from '../lib/controls.js'
+import { control, slider } from '../lib/controls.js'
+import useDemoSlider, { through } from '../lib/useDemoSlider.js'
+import { DemoControls, TrackMarks } from './DemoSliderParts.jsx'
+import { ZONES, zoneOf } from '../lib/parksenseZones.js'
 
 // ParkSense in a conceptual garage, drawn as a 3D-projected SVG: perspective
 // camera, painter's sort, back-face culling and near-plane clipping. No 3D
@@ -30,19 +33,8 @@ const norm = (a) => {
 }
 
 /* --------------------------------------------------------------- zones */
-// MAX7219 bitmaps from the prototype sketch.
-const ICON = {
-  clear: ['00000000', '00000000', '00000000', '11111111', '11111111', '00000000', '00000000', '00000000'],
-  warn: ['00011000', '00111100', '01111110', '11111111', '11111111', '01111110', '00111100', '00011000'],
-  stop: ['10000001', '01000010', '00100100', '00011000', '00011000', '00100100', '01000010', '10000001'],
-}
-export const ZONES = {
-  clear: { label: 'CLEAR', test: 'd > 120', color: '#91A8B6', rgb: null, rgbName: 'off', icon: null, iconName: 'clearDisplay()', angle: 0, buzzer: 'off', say: 'Bay clear: keep driving' },
-  blue: { label: 'CAUTION', test: '70 < d ≤ 120', color: '#60A5FA', rgb: '#3B82F6', rgbName: 'blue', icon: ICON.clear, iconName: 'iconClear (keep going)', angle: 0, buzzer: 'off', say: 'Keep going' },
-  green: { label: 'WARNING', test: '20 ≤ d ≤ 70', color: '#4ADE80', rgb: '#22C55E', rgbName: 'green', icon: ICON.warn, iconName: 'iconWarn (diamond)', angle: 45, buzzer: 'beeping', say: 'Almost there: slow down' },
-  red: { label: 'STOP', test: 'd < 20', color: '#F87171', rgb: '#EF4444', rgbName: 'red', icon: ICON.stop, iconName: 'iconStop (X)', angle: 90, buzzer: 'solid tone', say: 'Stop: barrier down' },
-}
-export const zoneOf = (d) => (d > 120 ? 'clear' : d > 70 ? 'blue' : d >= 20 ? 'green' : 'red')
+// Rules and outputs live in lib/parksenseZones.js (shared with the recorder).
+export { ZONES, zoneOf }
 const ORDER = ['clear', 'blue', 'green', 'red']
 
 /* -------------------------------------------------------------- camera */
@@ -399,8 +391,8 @@ function Inspector({ step, d, zone }) {
     </>,
   ][step]
   return (
-    <div className="border border-hud/30 bg-obsidian/70 p-3" aria-live="polite" data-inspector-step={step}>
-      <ol className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em]">
+    <div className="border-l-2 border-white/20 pl-4" aria-live="polite" data-inspector-step={step}>
+      <ol className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.08em]">
         {STEPS.map((name, i) => (
           <li key={name} className={i === step ? 'text-hud' : 'text-ti-300'}>
             {i + 1} {name}
@@ -417,13 +409,22 @@ function Inspector({ step, d, zone }) {
 const KEYS = ['1', '2', '3', 'A', '4', '5', '6', 'B', '7', '8', '9', 'C', '*', '0', '#', 'D']
 const BLOCK_MS = 1000 // original sketch: pulseIn's default wait, the report's "full second"
 const HOLD_MS = 1400 // how long a missed reading is shown
+// Approach demo: bay clear to barrier down, decelerating like a driver.
+const APPROACH = through([140, 12])
+const MARKS = [
+  { at: 20, label: '20 cm' },
+  { at: 70, label: '70 cm' },
+  { at: 120, label: '120 cm' },
+]
 
 /* ------------------------------------------------------------- component */
 const btn = control
 
 export default function ParkSenseGarage() {
   const reduce = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
-  const [d, setD] = useState(140)
+  const root = useRef(null)
+  const demo = useDemoSlider({ ref: root, initial: 140, path: APPROACH, duration: 6000 })
+  const d = demo.value
   const [view, setView] = useState(PRESETS.default())
   const [preset, setPreset] = useState('default')
   const [inspect, setInspect] = useState(false)
@@ -437,7 +438,6 @@ export default function ParkSenseGarage() {
   const sliderId = useId()
   const drag = useRef(null)
   const tween = useRef(0)
-  const root = useRef(null)
   const onScreen = useInView(root)
 
   const zone = zoneOf(d)
@@ -528,12 +528,12 @@ export default function ParkSenseGarage() {
 
   return (
     <div ref={root} data-garage data-zone={zone} data-arm-angle={z.angle} data-camera={preset ?? 'custom'} data-reading={reading}>
-      <div className="flex flex-wrap items-end justify-between gap-3" aria-live="polite" aria-atomic="true">
+      <div className="flex flex-wrap items-end justify-between gap-3" aria-live={demo.live} aria-atomic="true">
         <p className="font-mono text-4xl tabular-nums text-white">
           {echoActive ? <span className="text-amber-300">— —</span> : <output htmlFor={sliderId}>{d}</output>}
           <span className="ml-2 text-sm text-ti-300">{echoActive ? 'no echo' : 'cm'}</span>
         </p>
-        <span className="border px-3 py-1.5 font-mono text-xs tracking-[0.16em]" style={{ color: z.color, borderColor: z.color }} data-parksense-state>
+        <span className="border px-3 py-1.5 font-mono text-xs tracking-[0.08em]" style={{ color: z.color, borderColor: z.color }} data-parksense-state>
           {z.label}
         </span>
       </div>
@@ -544,7 +544,7 @@ export default function ParkSenseGarage() {
           role="img"
           tabIndex={0}
           aria-label={`Garage, front-in parking: the car's headlights and grille face the wall sensor. Distance ${reading}. ${z.label}. Barrier ${z.angle} degrees. Drag or use arrow keys to rotate the view.`}
-          className="block w-full cursor-grab touch-pan-y select-none rounded-sm border border-hud/15 bg-[#070e18] outline-none focus-visible:border-hud active:cursor-grabbing"
+          className="block w-full cursor-grab touch-pan-y select-none rounded-sm border border-white/10 bg-[#070e18] outline-none focus-visible:border-hud active:cursor-grabbing"
           {...pointer}
         >
           <defs>
@@ -565,8 +565,31 @@ export default function ParkSenseGarage() {
         </svg>
       </div>
 
-      {/* Camera */}
-      <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Camera">
+      {/* Distance: the primary control, straight under the scene */}
+      <div className="mt-4">
+        <label htmlFor={sliderId} className="flex justify-between gap-3 font-mono text-xs text-ti-300">
+          Front bumper to sensor (cm) <span className="text-ti-400">{z.say}</span>
+        </label>
+        <input
+          id={sliderId}
+          type="range"
+          min="10"
+          max="150"
+          step="1"
+          {...demo.inputProps}
+          disabled={inspect}
+          aria-valuetext={`${d} centimeters, ${z.label}`}
+          className={`${slider} mt-3 disabled:cursor-not-allowed disabled:opacity-40`}
+        />
+        <TrackMarks min={10} max={150} marks={MARKS} />
+        <div className="mt-1">
+          <DemoControls demo={demo} reset="Reset to 140 cm" />
+        </div>
+      </div>
+
+      {/* Camera: presets stay in reach; manual orbit sits in a disclosure
+          (the scene itself also orbits by drag or arrow keys). */}
+      <div className="mt-4 flex flex-wrap items-start gap-2" role="group" aria-label="Camera">
         {[
           ['driver', 'Driver'],
           ['overhead', 'Overhead'],
@@ -576,45 +599,26 @@ export default function ParkSenseGarage() {
             {text}
           </button>
         ))}
-        <button type="button" onClick={() => goTo('default')} className={btn(false)}>
-          Reset View
-        </button>
-        <span className="flex gap-1" aria-label="Rotate view">
-          {[
-            ['◀', 'Rotate left', [0.26, 0]],
-            ['▶', 'Rotate right', [-0.26, 0]],
-            ['▲', 'Tilt up', [0, 0.12]],
-            ['▼', 'Tilt down', [0, -0.12]],
-          ].map(([icon, name, delta]) => (
-            <button key={name} type="button" aria-label={name} onClick={() => orbit(...delta)} className={`${btn(false)} min-w-[44px] md:min-w-[34px]`}>
-              {icon}
+        <details className="group" data-orbit>
+          <summary className={`${btn(false)} list-none [&::-webkit-details-marker]:hidden`}>
+            Rotate view <span aria-hidden="true" className="ml-2 text-ti-400 transition-transform group-open:rotate-90">›</span>
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-1">
+            <button type="button" onClick={() => goTo('default')} className={btn(false)}>
+              Reset View
             </button>
-          ))}
-        </span>
-      </div>
-
-      {/* Distance */}
-      <div className="mt-4">
-        <label htmlFor={sliderId} className="flex justify-between gap-3 font-mono text-xs text-ti-300">
-          Front bumper to sensor <span className="text-ti-400">Decrease to pull in</span>
-        </label>
-        <input
-          id={sliderId}
-          type="range"
-          min="10"
-          max="150"
-          step="1"
-          value={d}
-          disabled={inspect}
-          onChange={(e) => setD(Number(e.target.value))}
-          aria-valuetext={`${d} centimeters, ${z.label}`}
-          className="mt-3 h-11 w-full cursor-pointer accent-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-40 md:h-6"
-        />
-        <div className="flex justify-between font-mono text-[11px] text-ti-300">
-          <span>10 cm</span>
-          <span>{z.say}</span>
-          <span>150 cm</span>
-        </div>
+            {[
+              ['◀', 'Rotate left', [0.26, 0]],
+              ['▶', 'Rotate right', [-0.26, 0]],
+              ['▲', 'Tilt up', [0, 0.12]],
+              ['▼', 'Tilt down', [0, -0.12]],
+            ].map(([icon, name, delta]) => (
+              <button key={name} type="button" aria-label={name} onClick={() => orbit(...delta)} className={`${btn(false)} min-w-[44px] md:min-w-[34px]`}>
+                {icon}
+              </button>
+            ))}
+          </div>
+        </details>
       </div>
 
       {/* Outputs */}
@@ -625,7 +629,7 @@ export default function ParkSenseGarage() {
           ['SG90', `${z.angle}°`, '#DCE7EE'],
           ['Buzzer', z.buzzer, '#DCE7EE'],
         ].map(([k, v, c]) => (
-          <div key={k} className="border border-hud/20 px-2 py-1.5">
+          <div key={k}>
             <dt className="text-ti-400">{k}</dt>
             <dd className="text-white">
               <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ backgroundColor: c }} />
@@ -637,7 +641,7 @@ export default function ParkSenseGarage() {
 
       {/* Why did it stop? */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" aria-pressed={inspect} onClick={() => { setInspect((v) => !v); setStep(0) }} className={btn(inspect)}>
+        <button type="button" aria-pressed={inspect} onClick={() => { demo.takeover(); setInspect((v) => !v); setStep(0) }} className={btn(inspect)}>
           Why did it stop?
         </button>
         {inspect && (
@@ -658,9 +662,9 @@ export default function ParkSenseGarage() {
       )}
 
       {/* Miss an Echo, with the keypad */}
-      <div className="mt-5 grid gap-4 border-t border-hud/15 pt-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="mt-5 grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">Miss an Echo · in the garage</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Miss an Echo · in the garage</p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Firmware">
             {[
               ['timeout', '30 ms timeout'],
@@ -700,7 +704,7 @@ export default function ParkSenseGarage() {
                   type="button"
                   onClick={() => press(key)}
                   className={`h-11 w-11 cursor-pointer border font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-hud md:h-9 md:w-9 ${
-                    flash ? (keyLog.ok ? 'border-green-400 bg-green-400/20 text-white' : 'border-red-400 bg-red-400/20 text-red-200') : 'border-hud/30 text-readout hover:border-hud'
+                    flash ? (keyLog.ok ? 'border-green-400 bg-green-400/20 text-white' : 'border-red-400 bg-red-400/20 text-red-200') : 'border-white/20 text-readout hover:border-hud'
                   }`}
                 >
                   {key}
@@ -714,7 +718,7 @@ export default function ParkSenseGarage() {
         </div>
       </div>
 
-      <p className="mt-4 border-t border-hud/15 pt-3 text-sm leading-relaxed text-ti-300">
+      <p className="mt-4 border-t border-white/10 pt-3 text-sm leading-relaxed text-ti-300">
         Thresholds used on this page: CLEAR &gt; 120 cm · CAUTION 70–120 cm · WARNING 20–70 cm (arm 45°) · STOP &lt; 20 cm (arm 90°). Matrix icons from the prototype sketch. Garage geometry is illustrative; no live hardware connection.
       </p>
     </div>

@@ -310,7 +310,7 @@ export default function FatigueRigHero() {
           </g>
         )}
       </svg>
-      <figcaption className="pointer-events-none absolute bottom-[13%] w-full text-center font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600 sm:text-[11px] sm:tracking-[0.16em]">
+      <figcaption className="pointer-events-none absolute bottom-[13%] w-full text-center font-mono text-[9px] uppercase tracking-[0.08em] text-slate-600 sm:text-[11px] sm:tracking-[0.08em]">
         <span className={`flex-wrap justify-center gap-x-4 gap-y-1 max-sm:hidden sm:flex ${mode === 'scan' ? 'invisible' : ''}`}>{beats.map((beat, index) => <span key={beat} className={`rig-beat-${index + 1}`}><span className="mr-1.5 text-slate-500">0{index + 1}</span>{beat}</span>)}</span>
         <span className="mt-2 block text-[9px] text-slate-500 sm:text-[10px]">Rotating beam fatigue rig · schematic, not to scale</span>
       </figcaption>
@@ -332,7 +332,7 @@ export default function FatigueRigHero() {
           ))}
         </div>
         <p className="tabular-nums text-slate-600" aria-live="polite">
-          {manual ? `θ ${String(angle).padStart(3, '0')}° · paused` : 'Drag the ring to turn'}
+          {manual ? `θ ${String(angle).padStart(3, '0')}° · paused` : 'One turn = one cycle'}
         </p>
         {/* Where this stress cycle leads: the measured S–N data */}
         <Link to="/project/gearlab#sn-plot" className="inline-flex min-h-[44px] items-center uppercase tracking-[0.1em] text-slate-700 underline decoration-ink/30 underline-offset-4 hover:text-ink md:min-h-[32px]">

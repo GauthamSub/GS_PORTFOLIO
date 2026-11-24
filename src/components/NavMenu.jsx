@@ -11,7 +11,7 @@ const row = (active, size = 'text-lg') =>
 const rowClass = ({ isActive }) => row(isActive)
 const projectClass = ({ isActive }) => row(isActive, 'text-[15px]')
 
-const sectionLabel = 'px-6 font-mono text-[11px] uppercase tracking-[0.16em] text-ti-400'
+const sectionLabel = 'px-6 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400'
 
 // Home sections, by hash. Résumé and Contact are external.
 const primary = [
@@ -165,7 +165,7 @@ export default function NavMenu({ hud }) {
                   <li key={item.slug}>
                     <NavLink to={item.path} end className={projectClass}>
                       {item.label}
-                      {item.slug === 'honda' && <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ti-400">Incoming 2027</span>}
+                      {item.slug === 'honda' && <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Incoming 2027</span>}
                     </NavLink>
                   </li>
                 ))}

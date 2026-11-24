@@ -22,7 +22,7 @@ export function FeaturedCards() {
             </span>
             <span className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="text-xl font-medium tracking-[-0.01em]"><span className="text-titanium">{item.title}</span></span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">{item.status}</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">{item.status}</span>
             </span>
             <span className="mt-2 text-[15px] leading-relaxed text-ti-100">{item.contribution}</span>
             <span className="mt-auto pt-4 text-sm text-hud underline decoration-hud/30 underline-offset-4 transition-colors group-hover:decoration-hud">

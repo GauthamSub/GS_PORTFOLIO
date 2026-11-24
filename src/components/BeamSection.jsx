@@ -1,20 +1,39 @@
-import { useId, useRef, useState } from 'react'
-import { control } from '../lib/controls.js'
+import { useId, useRef } from 'react'
+import useDemoSlider from '../lib/useDemoSlider.js'
+import { slider } from '../lib/controls.js'
+import { DemoControls, TrackMarks } from './DemoSliderParts.jsx'
+import EvidenceTag from './EvidenceTag.jsx'
+import Explorer from './Explorer.jsx'
+import DiameterLab from './DiameterLab.jsx'
 
 // Rotating-beam section, a conceptual explainer for the S-N data above it.
 // The bending moment is fixed in space while the specimen turns, so a point on
 // the surface at angle θ from the top sees σ = σa·cos θ: peak tension at the
 // top, zero on the neutral axis, peak compression at the bottom. One revolution
-// is one fully reversed cycle (R = −1). Visitor-driven only: nothing animates.
+// is one fully reversed cycle (R = −1). On first view it turns one revolution
+// on its own (useDemoSlider); any touch on the section hands over control.
 
 const INK = '#DCE7EE'
 const DIM = '#91A8B6'
 const RED = '#F87171'
 const CYAN = '#00E5FF'
 const START = 40
+const MARKS = [
+  { at: 90, label: '90° N.A.' },
+  { at: 180, label: '180° −σ' },
+  { at: 270, label: '270° N.A.' },
+]
 
 export default function BeamSection() {
-  const [theta, setTheta] = useState(START)
+  const sectionRef = useRef(null)
+  const demo = useDemoSlider({
+    ref: sectionRef,
+    initial: START,
+    path: (p) => START + 360 * p, // one revolution, constant speed
+    duration: 6000,
+    round: (v) => Math.round(v) % 360,
+  })
+  const theta = demo.value
   const id = useId()
   const svgRef = useRef(null)
   const dragging = useRef(false)
@@ -27,23 +46,23 @@ export default function BeamSection() {
     // Section centre sits at viewBox (60, 60) of a 240 x 120 box.
     const x = event.clientX - box.left - (60 / 240) * box.width
     const y = event.clientY - box.top - (60 / 120) * box.height
-    setTheta(Math.round(((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360))
+    demo.set(Math.round(((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360))
   }
 
   const trace = Array.from({ length: 73 }, (_, n) => `${n ? 'L' : 'M'}${(130 + n * (100 / 72)).toFixed(1)} ${(60 - 34 * Math.cos((n * 5 * Math.PI) / 180)).toFixed(1)}`).join('')
   const state = Math.abs(sigma) < 0.05 ? 'neutral axis' : sigma > 0 ? 'tension' : 'compression'
 
   return (
-    <section id="section-stress" aria-labelledby="section-stress-heading" className="mt-8 scroll-mt-28 border border-hud/25 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-beam-section>
+    <section ref={sectionRef} id="section-stress" aria-labelledby="section-stress-heading" className="mt-8 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-beam-section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="section-stress-heading" className="text-xl text-white">Why one revolution is one cycle</h3>
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-amber-200">Conceptual model · not test data</p>
+        <EvidenceTag kind="model">Conceptual model · not test data</EvidenceTag>
       </div>
       <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-ti-300">
-        The bending moment stays fixed while the specimen turns, so each surface point swings from tension to compression once per turn. Drag the point or use the slider.
+        The bending moment stays fixed while the specimen turns, so each surface point swings from tension to compression once per turn. The <a href="#sn-plot" className="text-hud underline underline-offset-4">S–N plot above</a> counts how many of these cycles each specimen survived.
       </p>
 
-      <div className="mt-4 aspect-[2/1] w-full border border-white/10 bg-obsidian">
+      <div className="mt-4 aspect-[2/1] w-full bg-obsidian">
         <svg
           ref={svgRef}
           viewBox="0 0 240 120"
@@ -85,19 +104,23 @@ export default function BeamSection() {
         </svg>
       </div>
 
-      <div className="mt-3 flex items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <label htmlFor={id} className="flex justify-between font-mono text-[11px] text-ti-300">
-            Surface point angle from top (°) <output htmlFor={id} className="tabular-nums text-white">{theta}°</output>
-          </label>
-          <input id={id} type="range" min="0" max="359" value={theta} onChange={(event) => setTheta(Number(event.target.value))} aria-valuetext={`${theta} degrees, ${state}`} className="h-11 w-full cursor-pointer accent-cyan-400 md:h-6" />
-        </div>
-        <button type="button" onClick={() => setTheta(START)} disabled={theta === START} className={control()}>Reset</button>
+      <div className="mt-3">
+        <label htmlFor={id} className="flex justify-between font-mono text-[11px] text-ti-300">
+          Surface point angle from top (°) <output htmlFor={id} className="tabular-nums text-white">{theta}°</output>
+        </label>
+        <input id={id} type="range" min="0" max="359" {...demo.inputProps} aria-valuetext={`${theta} degrees, ${state}`} className={slider} />
+        <TrackMarks min={0} max={359} marks={MARKS} />
       </div>
-      <p className="mt-1 font-mono text-[12px] text-white" aria-live="polite" data-beam-sigma={sigma.toFixed(2)}>
-        σ / σa = cos θ = <span className="tabular-nums" style={{ color: Math.abs(sigma) < 0.05 ? INK : sigma > 0 ? RED : CYAN }}>{sigma >= 0 ? '+' : '−'}{Math.abs(sigma).toFixed(2)}</span>
-        <span className="ml-2 text-ti-400">{state}</span>
-      </p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-[12px] text-white" aria-live={demo.live} data-beam-sigma={sigma.toFixed(2)}>
+          σ / σa = cos θ = <span className="tabular-nums" style={{ color: Math.abs(sigma) < 0.05 ? INK : sigma > 0 ? RED : CYAN }}>{sigma >= 0 ? '+' : '−'}{Math.abs(sigma).toFixed(2)}</span>
+          <span className="ml-2 text-ti-400">{state}</span>
+        </p>
+        <DemoControls demo={demo} />
+      </div>
+      <Explorer id="diameter-sensitivity" title="Stress derivation · diameter sensitivity" kind="Model · hypothetical tolerance">
+        <DiameterLab theta={theta} />
+      </Explorer>
     </section>
   )
 }

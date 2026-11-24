@@ -78,16 +78,10 @@ export const evidence = [
     preview: '/assets/gearlab/sn-figure.png', original: '/assets/Project Presentation-Rotating Beam Fatigue.pdf', originalLabel: 'Open the fatigue presentation (PDF)',
     link: '/project/gearlab#sn-plot', linkLabel: 'See the fatigue data',
   },
-  // MATLAB opens on its course context; the GearLab S-N edge is the second connection.
+  // MATLAB: ME 2850.01 coursework only. No GearLab edge (removed 2026-11-20).
   {
     id: 'matlab-classwork', tool: 'matlab', project: 'classwork', kind: 'Course',
     usage: 'ME 2850.01 coursework at Ohio State.',
-  },
-  {
-    id: 'matlab-gearlab', tool: 'matlab', project: 'gearlab', kind: 'S-N chart',
-    usage: 'Built the preliminary S-N curve in MATLAB from the rotating-beam fatigue (RBF) test data: stress amplitude against cycles to failure, with runouts marked. The MATLAB scripts are not published.',
-    preview: '/assets/gearlab/sn-figure.png', original: '/assets/Project Presentation-Rotating Beam Fatigue.pdf', originalLabel: 'Open the fatigue presentation (PDF)',
-    link: '/project/gearlab#sn-plot', linkLabel: 'See the S-N data',
   },
   {
     id: 'arduino-parksense', tool: 'arduino', project: 'parksense', kind: 'Schematic',

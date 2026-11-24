@@ -1,3 +1,4 @@
+import { control } from '../lib/controls.js'
 import { useState } from 'react'
 import { asset } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
@@ -103,10 +104,10 @@ export default function DeadboltInspector() {
   const part = parts.find((item) => item.id === selected)
 
   return (
-    <div className="min-w-0 border border-hud/25 bg-[#0B111C] p-5 sm:p-6" data-deadbolt-inspector>
+    <div className="min-w-0 border border-white/10 bg-[#0B111C] p-5 sm:p-6" data-deadbolt-inspector>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Deadbolt lock: assembly inspection</h3>
-        <span className="border border-dashed border-amber-300/70 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.15em] text-amber-200">
+        <span className="border border-dashed border-amber-300/70 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-amber-200">
           Illustrated view
         </span>
       </div>
@@ -115,7 +116,7 @@ export default function DeadboltInspector() {
         viewBox="0 0 632 250"
         role="img"
         aria-label="Illustrated exploded view: dial, front plate, and deadbolt subassembly spaced along one axis"
-        className="mt-5 w-full border-y border-hud/15"
+        className="mt-5 w-full border-y border-white/10"
       >
         {/* Assembly axis: illustrative only */}
         <path d="M 8 125 H 624" stroke="#00e5ff" strokeOpacity="0.3" strokeDasharray="14 4 2 4" />
@@ -171,9 +172,7 @@ export default function DeadboltInspector() {
             aria-pressed={selected === item.id}
             aria-controls="deadbolt-part"
             onClick={() => setSelected(item.id)}
-            className={`min-h-[44px] cursor-pointer border px-3.5 font-mono text-xs transition-colors hover:border-hud focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hud ${
-              selected === item.id ? 'border-hud bg-hud/10 text-hud' : 'border-hud/25 text-readout'
-            }`}
+            className={control(selected === item.id)}
           >
             <span className="mr-2 text-ti-300">{item.number}</span>
             {item.label}
@@ -205,13 +204,13 @@ export default function DeadboltInspector() {
           </figcaption>
         </figure>
 
-        <div className="min-w-0 border-l-2 border-hud/60 pl-5" aria-live="polite">
+        <div className="min-w-0 border-l-2 border-white/20 pl-5" aria-live="polite">
           <p className="text-xl text-white">{part.label}</p>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-ti-400">From the drawing</p>
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">From the drawing</p>
           <ul className="mt-3 space-y-3 text-sm leading-relaxed text-ti-300">
             {part.facts.map((fact) => (
               <li key={fact} className="flex gap-3">
-                <span aria-hidden="true" className="mt-[0.75em] h-px w-3 shrink-0 bg-hud/70" />
+                <span aria-hidden="true" className="mt-[0.75em] h-px w-3 shrink-0 bg-white/30" />
                 {fact}
               </li>
             ))}
@@ -220,7 +219,7 @@ export default function DeadboltInspector() {
             href={asset(part.pdf)}
             target="_blank"
             rel="noreferrer"
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-hud underline decoration-hud/40 underline-offset-[5px] transition-colors hover:decoration-hud"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-hud underline decoration-hud/40 underline-offset-[5px] transition-colors hover:decoration-hud"
           >
             Open full-size drawing (PDF) <span aria-hidden="true">↗</span>
           </a>

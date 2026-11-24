@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import AnnotatedFigure from './AnnotatedFigure.jsx'
-import { control } from '../lib/controls.js'
+import { control, slider } from '../lib/controls.js'
 
 // One object, three views: the ParkSense stop arm as linework, as CAD, and
 // working. The linework is a kinematic sketch, not a dimensioned drawing: the
@@ -87,7 +87,7 @@ function Profile({ angle, ghosts = [] }) {
 
 function Linework() {
   return (
-    <svg viewBox="0 0 460 220" role="img" aria-label="Stop arm linework: side view with the arm at 0, 45 and 90 degrees, and a face view of the blade" className="w-full border-y border-hud/15">
+    <svg viewBox="0 0 460 220" role="img" aria-label="Stop arm linework: side view with the arm at 0, 45 and 90 degrees, and a face view of the blade" className="w-full border-y border-white/10">
       <Profile angle={0} ghosts={[45, 90]} />
       {/* Face view of the blade: bar, teardrop horn pocket, two holes */}
       <g transform="translate(262 78)" fill="none" stroke={INK} strokeWidth="1.5">
@@ -116,7 +116,7 @@ function Working() {
 
   return (
     <div data-stoparm-live>
-      <svg viewBox="0 0 460 220" role="img" aria-label={`Vehicle at ${distance} centimeters. Servo at ${angle} degrees.`} className="w-full border-y border-hud/15">
+      <svg viewBox="0 0 460 220" role="img" aria-label={`Vehicle at ${distance} centimeters. Servo at ${angle} degrees.`} className="w-full border-y border-white/10">
         <Profile angle={angle} />
         <g style={{ transform: `translateX(${carX}px)` }} className="motion-safe:transition-transform motion-safe:duration-150">
           <path d="M0 150L8 132H34L42 150H52V176H0Z" fill="#142936" stroke={stop ? '#f87171' : angle ? '#4ade80' : '#60a5fa'} strokeWidth="1.5" />
@@ -145,7 +145,7 @@ function Working() {
         value={distance}
         onChange={(event) => setDistance(Number(event.target.value))}
         aria-valuetext={`${distance} centimeters, arm ${angle} degrees`}
-        className="mt-3 h-6 w-full cursor-pointer accent-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-400"
+        className={`${slider} mt-3`}
       />
     </div>
   )
@@ -162,14 +162,14 @@ export default function StopArmViews() {
   const selected = features.find((item) => item.id === feature)
 
   return (
-    <div className="min-w-0 border border-hud/25 bg-[#0B111C] p-5 sm:p-6" data-stoparm-views>
+    <div id="stop-arm" className="min-w-0 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-stoparm-views>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Stop arm: one object, three views</h3>
-        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-ti-400">SG90 barrier arm</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">SG90 barrier arm</span>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="View of the stop arm">
-        {tabs.map(([id, text], i) => (
+        {tabs.map(([id, text]) => (
           <button
             key={id}
             type="button"
@@ -177,7 +177,6 @@ export default function StopArmViews() {
             onClick={() => setTab(id)}
             className={control(tab === id)}
           >
-            <span className="mr-2 text-ti-300">0{i + 1}</span>
             {text}
           </button>
         ))}
@@ -203,15 +202,13 @@ export default function StopArmViews() {
                     type="button"
                     aria-pressed={feature === item.id}
                     onClick={() => setFeature(item.id)}
-                    className={`min-h-[44px] cursor-pointer border px-3.5 font-mono text-xs transition-colors hover:border-hud focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hud ${
-                      feature === item.id ? 'border-hud bg-hud/10 text-hud' : 'border-hud/25 text-readout'
-                    }`}
+                    className={control(feature === item.id)}
                   >
                     {item.label}
                   </button>
                 ))}
               </div>
-              <div aria-live="polite" className="mt-5 border-l-2 border-hud/60 pl-5">
+              <div aria-live="polite" className="mt-5 border-l-2 border-white/20 pl-5">
                 <p className="text-lg text-white">{selected.label}</p>
                 <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-ti-300">{selected.note}</p>
               </div>

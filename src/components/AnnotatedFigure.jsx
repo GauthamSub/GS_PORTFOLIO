@@ -14,7 +14,7 @@ import { thumbnail } from '../data/media.js'
 // the tab order); callers render the real, labelled buttons next to the figure.
 export default function AnnotatedFigure({ image, regions, selected, onSelect, caption }) {
   return (
-    <figure className="min-w-0 border border-white/[0.08] bg-[#0B111C]">
+    <figure className="min-w-0 bg-[#0B111C]">
       <div className="p-3">
         <div
           className="relative overflow-hidden"

@@ -206,7 +206,7 @@ export default function Home() {
         <Link
           to="/#about"
           onClick={smoothOnce}
-          className="mx-auto flex flex-col items-center gap-2.5 pt-6 font-mono text-xs uppercase tracking-[0.16em] text-slate-700 transition-colors hover:text-ink"
+          className="mx-auto flex flex-col items-center gap-2.5 pt-6 font-mono text-xs uppercase tracking-[0.08em] text-slate-700 transition-colors hover:text-ink"
         >
           About
           <svg

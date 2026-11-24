@@ -678,7 +678,7 @@ export default function GearHub() {
             type="button"
             aria-pressed={view === name}
             onClick={() => setView(name)}
-            className={`min-h-[44px] cursor-pointer font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+            className={`min-h-[44px] cursor-pointer font-mono text-[11px] uppercase tracking-[0.08em] transition-colors ${
               view === name ? 'bg-hud/15 text-white' : 'text-hud'
             }`}
           >
@@ -695,7 +695,7 @@ export default function GearHub() {
             type="button"
             aria-pressed={inspect}
             onClick={() => setInspect((value) => !value)}
-            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hud lg:min-h-[32px] ${
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 border px-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hud lg:min-h-[32px] ${
               inspect
                 ? 'border-hud/70 bg-hud/10 text-white'
                 : 'border-white/15 text-ti-400 hover:border-hud/60 hover:text-ti-100'
@@ -729,7 +729,7 @@ export default function GearHub() {
               <li
                 key={label}
                 style={style}
-                className="absolute -translate-y-full whitespace-nowrap border-b border-hud/70 px-1 pb-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white sm:text-[11px] sm:tracking-[0.16em]"
+                className="absolute -translate-y-full whitespace-nowrap border-b border-hud/70 px-1 pb-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white sm:text-[11px] sm:tracking-[0.08em]"
               >
                 {label}
               </li>
@@ -750,7 +750,7 @@ export default function GearHub() {
               className="overflow-hidden pb-2"
             >
               <div className="mx-auto mt-6 max-w-[34rem] border-l border-hud/50 pl-4">
-                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ti-400">
+                <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">
                   Why the root fillet matters
                 </p>
                 <p className="mt-2 text-[15px] leading-relaxed text-ti-300">
@@ -761,7 +761,7 @@ export default function GearHub() {
                 </p>
                 <Link
                   to="/project/gearlab"
-                  className="mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-hud underline decoration-hud/40 underline-offset-[5px] transition-colors hover:decoration-hud"
+                  className="mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-hud underline decoration-hud/40 underline-offset-[5px] transition-colors hover:decoration-hud"
                 >
                   Fatigue testing at GearLab <span aria-hidden="true">→</span>
                 </Link>

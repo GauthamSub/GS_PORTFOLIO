@@ -32,7 +32,7 @@ function BridgeIcon({ kind, label, progress, forward, direction, still, index })
   })
   return <li ref={ref} className="flex min-w-0 flex-col items-center gap-2 sm:gap-5" data-transition-icon={kind}>
     <div className="w-full max-w-[180px]"><BridgeArtwork kind={kind} progress={progress} fire={fire} still={still} /></div>
-    <span className="font-mono text-[9px] uppercase tracking-[0.14em] sm:text-[11px] sm:tracking-[0.24em]">{label}</span>
+    <span className="font-mono text-[9px] uppercase tracking-[0.08em] sm:text-[11px] sm:tracking-[0.08em]">{label}</span>
   </li>
 }
 

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { control } from '../lib/controls.js'
+import EvidenceTag from './EvidenceTag.jsx'
 
 // The 3D garage is its own chunk: only this page downloads it.
 const ParkSenseGarage = lazy(() => import('./ParkSenseGarage.jsx'))
@@ -70,7 +71,7 @@ function MissingEcho() {
             <span className="ml-2 text-sm text-ti-300">/ {TIMEOUT} ms</span>
           </p>
           <span
-            className="border px-3 py-1.5 font-mono text-xs tracking-[0.16em]"
+            className="border px-3 py-1.5 font-mono text-xs tracking-[0.08em]"
             style={timedOut ? { color: '#fbbf24', borderColor: '#fbbf24' } : { color: '#00e5ff', borderColor: '#00e5ff' }}
             data-echo-state
           >
@@ -82,7 +83,7 @@ function MissingEcho() {
           viewBox="0 0 370 150"
           role="img"
           aria-label="HC-SR04 sensor emitting an ultrasonic burst into an empty bay. No echo returns."
-          className="mt-4 w-full border-y border-hud/15"
+          className="mt-4 w-full border-y border-white/10"
         >
           <path d="M20 122H350" stroke="#00e5ff" strokeOpacity=".25" />
           <path d="M36 68V99M43 71V96" stroke="#00e5ff" strokeWidth="4" />
@@ -118,7 +119,7 @@ function MissingEcho() {
             <span>pulseIn() wait</span>
             <span className="text-ti-400">30 ms timeout</span>
           </div>
-          <div className="mt-3 h-2 border border-hud/30 bg-obsidian" aria-hidden="true">
+          <div className="mt-3 h-2 bg-white/10" aria-hidden="true">
             <div
               className="h-full"
               style={{ width: `${(elapsed / TIMEOUT) * 100}%`, backgroundColor: timedOut ? '#fbbf24' : '#00e5ff' }}
@@ -133,7 +134,7 @@ function MissingEcho() {
           <button
             type="button"
             onClick={() => setRun((value) => value + 1)}
-            className="min-h-[44px] cursor-pointer border border-hud/40 px-4 font-mono text-[11px] uppercase tracking-[0.18em] text-hud transition-colors hover:border-hud hover:bg-hud/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hud"
+            className={control()}
           >
             Replay sequence
           </button>
@@ -144,7 +145,7 @@ function MissingEcho() {
         </div>
       </div>
 
-      <div className="min-w-0 border-t border-hud/15 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+      <div className="min-w-0 border-t border-white/10 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
         <ol className="space-y-3">
           {steps.map(([name, text], i) => {
             const state = i < current || done ? 'done' : i === current ? 'now' : 'next'
@@ -171,7 +172,7 @@ function MissingEcho() {
           })}
         </ol>
 
-        <dl className="mt-5 space-y-2 border-t border-hud/15 pt-4 font-mono text-xs text-ti-300" aria-live="polite">
+        <dl className="mt-5 space-y-2 border-t border-white/10 pt-4 font-mono text-xs text-ti-300" aria-live="polite">
           <div className="flex justify-between gap-4">
             <dt>Reading returned</dt>
             <dd className="text-right text-white" data-echo-reading>{returned ? 'DIST_MAX · 400 cm' : '—'}</dd>
@@ -187,7 +188,7 @@ function MissingEcho() {
         </dl>
       </div>
 
-      <p className="border-t border-hud/15 pt-4 text-sm leading-relaxed text-ti-300 lg:col-span-2">
+      <p className="border-t border-white/10 pt-4 text-sm leading-relaxed text-ti-300 lg:col-span-2">
         Simulated sequence; no live hardware connection. Before the timeout was added, the report
         records the Arduino freezing for a full second on every missed echo, which stopped the
         keypad from responding.
@@ -199,7 +200,7 @@ function MissingEcho() {
 // Placeholder while the garage chunk loads: same frame, no motion.
 function GarageLoading() {
   return (
-    <div className="mt-5 flex aspect-[8/5] w-full items-center justify-center border border-hud/15 bg-[#070e18] font-mono text-[11px] uppercase tracking-[0.16em] text-ti-300">
+    <div className="mt-5 flex aspect-[8/5] w-full items-center justify-center border border-white/10 bg-[#070e18] font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300">
       Loading garage…
     </div>
   )
@@ -210,12 +211,12 @@ export default function ParkSenseSimulator() {
   const [mode, setMode] = useState(() => (window.location.hash === '#timeout-demo' ? 'echo' : 'distance'))
 
   return (
-    <div id="timeout-demo" className="min-w-0 scroll-mt-28 border border-hud/25 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-parksense-simulator>
+    <div id="timeout-demo" className="min-w-0 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-parksense-simulator>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Garage parking simulator</h3>
-        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-ti-400">
+        <EvidenceTag kind="model">
           {mode === 'echo' ? 'Simulated sequence' : 'Simulated behavior · conceptual garage geometry'}
-        </span>
+        </EvidenceTag>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Simulation mode">
@@ -232,7 +233,7 @@ export default function ParkSenseSimulator() {
         ))}
       </div>
 
-      <p className="mt-4 border-l-2 border-hud/60 pl-4 text-sm leading-relaxed text-ti-300"><strong className="font-medium text-white">Miss an Echo: 30 ms timeout vs. ~1 s blocking wait.</strong> A bounded sensor wait lets the control loop return to PIN input. Trigger it inside the garage, or step through the sequence.</p>
+      <p className="mt-4 border-l-2 border-white/20 pl-4 text-sm leading-relaxed text-ti-300"><strong className="font-medium text-white">Miss an Echo: 30 ms timeout vs. ~1 s blocking wait.</strong> A bounded sensor wait lets the control loop return to PIN input.</p>
 
       {mode === 'echo' ? (
         <MissingEcho />

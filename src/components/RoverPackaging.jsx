@@ -1,13 +1,17 @@
 import { useId, useState } from 'react'
 import { asset } from '../data/experiences.js'
-import { thumbnail } from '../data/media.js'
-import { control } from '../lib/controls.js'
+import MediaGallery from './MediaGallery.jsx'
+import { control, slider } from '../lib/controls.js'
 import RockerBogie from './RockerBogie.jsx'
+import EvidenceTag from './EvidenceTag.jsx'
+import Explorer from './Explorer.jsx'
+import ArmTarget from './ArmTarget.jsx'
+import { L1, L2 } from '../lib/samplingArm.js'
 
 // Rover packaging review. A simplified side view traced from the PDR side-view
 // sketch (front to the left, as drawn there): 1.5 m long, 1.8 m to the top of
 // the antenna. Proportions inside that envelope are approximate. Each
-// subsystem can be isolated, and the frame switches to the source drawing.
+// subsystem can be isolated; its source drawing and explanation follow it.
 // Units: centimetres; y is drawn upward from the ground at y = 200.
 const G = 200
 const up = (z) => G - z
@@ -18,30 +22,43 @@ const INK = '#DCE7EE'
 const SKETCH = { src: '/assets/MCA schematic.png', alt: 'PDR concept sketch of the rover, side and top views, with dimensions' }
 const NX = { src: '/assets/Shovel Arm NX.png', alt: 'Siemens NX drawing of the sampling system, two links with joint diameters and a scoop detail' }
 
+// One record per subsystem: the simplified model, the paired source drawing
+// (annotated crop when one exists), and the explanation all read from it.
 const SUBSYSTEMS = [
   {
     id: 'suspension',
     label: 'Suspension',
     source: SKETCH,
-    facts: ['Rocker-bogie, three wheels per side.', 'Rocker pivot on the body; bogie pivot at the rear carries the middle and rear wheels, as the side view shows.'],
+    crop: '/assets/nasa/suspension-annotated.png',
+    constraint: 'Rough terrain and cave access require wheel travel and terrain clearance while controlling chassis attitude.',
+    decision: 'I modeled the rocker-bogie suspension and chassis packaging in Siemens NX around these mobility constraints.',
+    notes: ['Rocker-bogie, three wheels per side.', 'Rocker pivot on the body; bogie pivot at the rear carries the middle and rear wheels, as the side view shows.', 'Sketch dimensions describe the concept envelope, not measured rover performance.'],
   },
   {
     id: 'arm',
     label: 'Sampling Arm',
     source: NX,
-    facts: ['Labelled "extendable scoop" in the sketch.', 'NX drawing: links of 1201.1 mm and 843.7 mm, joints Ø180 and Ø120, scoop 112.2 × 98 mm (detail A, 1:10).'],
+    crop: '/assets/nasa/sampling-annotated.png',
+    constraint: 'The cave-exploration concept includes a sampling mechanism that must fit the rover assembly.',
+    decision: 'I produced a Siemens NX engineering drawing of the sampling arm. The drawing records the arm geometry; field validation was outside this concept study.',
+    notes: ['Labelled "extendable scoop" in the sketch.', 'NX drawing: links of 1201.1 mm and 843.7 mm, joints Ø180 and Ø120, scoop 112.2 × 98 mm (detail A, 1:10).'],
   },
   {
     id: 'chassis',
     label: 'Chassis',
     source: SKETCH,
-    facts: ['Carries the rocker pivot and the top-mounted equipment.', 'Sketch envelope: 1.5 m long, 1.8 m to the top of the antenna.'],
+    crop: null, // no annotated crop: the full sketch is the paired drawing
+    decision: 'I modeled the chassis in Siemens NX.',
+    notes: ['Carries the rocker pivot and the top-mounted equipment.', 'Sketch envelope: 1.5 m long, 1.8 m to the top of the antenna.'],
   },
   {
     id: 'top',
     label: 'Top-Mounted Equipment',
     source: SKETCH,
-    facts: ['Solar panels, camera and high-gain antenna, as labelled in the sketch.', 'LiDAR is part of the concept (portfolio page 3) but is not drawn in this sketch, so it is not placed here.'],
+    crop: '/assets/nasa/packaging-annotated.png',
+    constraint: 'Sensor visibility, mechanical obstructions, and limited sunlight underground constrain sensing and power planning.',
+    decision: 'I integrated the LiDAR mount and solar power system into the Siemens NX concept assembly, accounting for sensor visibility and packaging.',
+    notes: ['Solar panels, camera and high-gain antenna, as labelled in the sketch.', 'LiDAR is part of the concept (portfolio page 3) but is not drawn in this sketch, so it is not placed here.'],
   },
 ]
 
@@ -108,8 +125,6 @@ function Diagram({ active }) {
 // Planar reach of the two-link arm, in mm. Links from the NX drawing; the
 // shoulder mounting point and joint limits are not documented, so the
 // envelope is drawn about the shoulder with free rotation in one plane.
-const L1 = 1201.1
-const L2 = 843.7
 const S = 0.068 // svg units per mm
 
 function Reach() {
@@ -148,7 +163,7 @@ function Reach() {
           <label htmlFor={id} className="flex justify-between font-mono text-[11px] text-ti-300">
             {name} angle (°) <output htmlFor={id} className="tabular-nums text-white">{value}°</output>
           </label>
-          <input id={id} type="range" min={min} max={max} value={value} onChange={(ev) => set(Number(ev.target.value))} className="h-11 w-full cursor-pointer accent-cyan-400 md:h-6" />
+          <input id={id} type="range" min={min} max={max} value={value} onChange={(ev) => set(Number(ev.target.value))} className={slider} />
         </div>
       ))}
       <div className="mt-2 flex justify-end">
@@ -165,72 +180,76 @@ function Reach() {
 }
 
 export default function RoverPackaging() {
-  const [active, setActive] = useState('all')
-  const [source, setSource] = useState(false)
-  const item = SUBSYSTEMS.find((s) => s.id === active)
-  const shown = item?.source ?? SKETCH
-  const btn = control
+  const [active, setActive] = useState('arm')
+  const item = SUBSYSTEMS.find((entry) => entry.id === active)
+  const drawing = {
+    src: item.crop ?? item.source.src,
+    originalSrc: item.source.src,
+    alt: item.crop ? `${item.label}: annotated detail from ${item.source.alt}` : item.source.alt,
+    caption: `${item.label} · ${item.source === NX ? 'Siemens NX sampling-system drawing' : 'PDR side and top view sketch'}`,
+    lightMatte: true,
+  }
+  const mechanism = active === 'arm' || active === 'suspension'
 
   return (
-    <section className="mb-8 border border-hud/25 bg-[#0B111C] p-4 sm:p-5" aria-labelledby="packaging-review-heading" data-rover-packaging>
+    <section id="packaging-review" className="mb-8 scroll-mt-28 border border-white/10 bg-[#0B111C] p-4 sm:p-5 lg:scroll-mt-32" aria-labelledby="packaging-review-heading" data-rover-packaging data-active={active}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="packaging-review-heading" className="text-xl text-white">Subsystem packaging review</h3>
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">Conceptual Geometry · Derived from PDR Drawings</p>
+        <EvidenceTag kind="model">Conceptual geometry · derived from PDR drawings</EvidenceTag>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Isolate subsystem">
-        <button type="button" aria-pressed={active === 'all'} onClick={() => setActive('all')} className={btn(active === 'all')}>
-          All
-        </button>
-        {SUBSYSTEMS.map((s) => (
-          <button key={s.id} type="button" aria-pressed={active === s.id} onClick={() => setActive(s.id)} className={btn(active === s.id)}>
-            {s.label}
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Subsystem">
+        {SUBSYSTEMS.map((entry) => (
+          <button key={entry.id} type="button" aria-pressed={active === entry.id} aria-controls="subsystem-detail" onClick={() => setActive(entry.id)} className={control(active === entry.id)}>
+            {entry.label}
           </button>
         ))}
-        <button type="button" aria-pressed={source} onClick={() => setSource((v) => !v)} className={`${btn(source)} sm:ml-auto`}>
-          {source ? 'Show conceptual view' : 'Show source drawing'}
-        </button>
       </div>
 
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="min-w-0">
-          {/* One frame for both, so the switch keeps the same size and place */}
-          <div className="aspect-[210/222] w-full border border-white/10 bg-obsidian" data-frame={source ? 'source' : 'conceptual'}>
-            {source ? (
-              <img src={asset(thumbnail(shown.src))} alt={shown.alt} className="h-full w-full bg-[#F4F6F8] object-contain p-1" />
-            ) : (
-              <Diagram active={active} />
+      {/* Model and source drawing, side by side: always the same subsystem */}
+      <div className="mt-4 grid items-start gap-5 md:grid-cols-2">
+        <figure className="min-w-0">
+          <div className="aspect-[210/222] w-full bg-obsidian" data-frame="conceptual">
+            <Diagram active={active} />
+          </div>
+          <figcaption className="mt-2 font-mono text-[11px] text-ti-300">Simplified from the side-view sketch. Proportions inside the 1.5 × 1.8 m envelope are approximate.</figcaption>
+        </figure>
+        <div className="min-w-0" data-source={item.source === NX ? 'nx' : 'sketch'}>
+          <MediaGallery key={active} images={[drawing]} />
+        </div>
+      </div>
+
+      <div className={`mt-6 grid items-start gap-6 ${mechanism ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : ''}`}>
+        <div id="subsystem-detail" className="min-w-0 border-l-2 border-white/20 pl-4" aria-live="polite">
+          <p className="text-lg text-white">{item.label}</p>
+          <dl className="mt-3 space-y-3 text-sm leading-relaxed">
+            {item.constraint && (
+              <div><dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Mission constraint</dt><dd className="mt-1 text-ti-300">{item.constraint}</dd></div>
             )}
-          </div>
-          <p className="mt-2 font-mono text-[11px] text-ti-300">
-            {source ? `Source: ${shown === NX ? 'Siemens NX sampling-system drawing' : 'PDR side and top view sketch'}.` : 'Simplified from the side-view sketch. Proportions inside the 1.5 × 1.8 m envelope are approximate.'}{' '}
-            <a href={asset(shown.src)} target="_blank" rel="noreferrer" className="text-hud underline underline-offset-4">
-              Open original ↗
-            </a>
-          </p>
-          <div className="mt-3 border-l-2 border-hud/60 pl-4" aria-live="polite">
-            <p className="text-white">{item ? item.label : 'Whole rover'}</p>
-            <ul className="mt-1 space-y-1 text-[13px] leading-relaxed text-ti-300">
-              {(item ? item.facts : ['Select a subsystem to isolate it; the others drop to outline.']).map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          </div>
+            <div><dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Siemens NX design decision</dt><dd className="mt-1 text-ti-300">{item.decision}</dd></div>
+          </dl>
+          <ul className="mt-3 space-y-1 text-[13px] leading-relaxed text-ti-300">
+            {item.notes.map((note) => <li key={note}>{note}</li>)}
+          </ul>
+          <a href={asset(item.source.src)} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center text-sm text-hud underline underline-offset-4">
+            Open full original drawing ↗
+          </a>
         </div>
-        {/* One linkage model at a time: the suspension step climb when Suspension
-            is isolated, otherwise the sampling-arm reach. */}
-        <div className="min-w-0">
-          {active === 'suspension' ? (
-            <>
-              <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">Suspension · step climb <span className="text-amber-200">· conceptual model</span></p>
-              <RockerBogie />
-            </>
-          ) : (
-            <>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">Sampling arm · planar reach <span className="text-amber-200">· conceptual model</span></p>
-              <Reach />
-            </>
-          )}
-        </div>
+        {/* Mechanism model only for the subsystem it belongs to */}
+        {active === 'suspension' && (
+          <div className="min-w-0" data-mechanism="suspension">
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Suspension · step climb <span className="text-amber-200">· conceptual model</span></p>
+            <RockerBogie />
+          </div>
+        )}
+        {active === 'arm' && (
+          <div className="min-w-0" data-mechanism="arm">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Sampling arm · planar reach <span className="text-amber-200">· conceptual model</span></p>
+            <Reach />
+            <Explorer id="arm-target" title="Target solver · inverse kinematics" kind="Conceptual geometry">
+              <ArmTarget />
+            </Explorer>
+          </div>
+        )}
       </div>
     </section>
   )

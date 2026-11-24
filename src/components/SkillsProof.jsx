@@ -109,7 +109,6 @@ export default function SkillsProof() {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-t border-white/10 pt-10">
         <div>
           <h2 id="skills-heading" className="text-3xl font-medium sm:text-4xl"><span className="text-titanium">Skills</span></h2>
-          <p className="mt-3 text-ti-300">Select a program or project to inspect the work behind it.</p>
         </div>
         <div role="group" aria-label="View" className="inline-flex rounded-md bg-white/[0.04] p-1 text-sm">
           {[['map', 'Connection Map'], ['ledger', 'Evidence Ledger']].map(([id, label]) => (
@@ -140,7 +139,7 @@ export default function SkillsProof() {
           <div ref={gridRef} className="order-3 flex min-w-0 flex-col gap-8 lg:order-none lg:col-start-1 lg:row-start-1">
             {categories.map((cat) => (
               <div key={cat.id} className="grid gap-3 lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:items-center lg:gap-4">
-                <h3 className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.16em] text-ti-400">{cat.label}</h3>
+                <h3 className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.08em] text-ti-400">{cat.label}</h3>
                 <ul className="grid grid-cols-4 gap-x-1 gap-y-3 lg:grid-cols-5 lg:gap-x-2">
                   {tools.filter((t) => t.category === cat.id).map((t) => {
                     const on = focus?.kind === 'tool' && focus.id === t.id
@@ -164,7 +163,7 @@ export default function SkillsProof() {
 
           {/* Projects: first on phones, right rail on desktop */}
           <div ref={railRef} className="order-1 min-w-0 lg:order-none lg:col-start-3 lg:row-start-1">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-ti-400 lg:pl-4">Experience</h3>
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400 lg:pl-4">Experience</h3>
             <ul className="mt-3 flex flex-wrap gap-2 lg:flex-col lg:gap-1">
               {rail.map((p) => {
                 const on = focus?.kind === 'project' && focus.id === p.id
@@ -176,7 +175,7 @@ export default function SkillsProof() {
                       className={`relative flex min-h-[44px] w-full items-center gap-2 rounded-md bg-white/[0.04] px-3.5 text-left transition-colors hover:bg-white/[0.07] focus-visible:outline-hud lg:bg-transparent lg:pl-4 lg:hover:bg-white/[0.04] ${on ? 'text-hud' : related ? 'text-white' : dim ? 'text-ti-400' : 'text-ti-100'} ${same(selection, { kind: 'project', id: p.id }) ? 'max-lg:bg-hud/10 max-lg:ring-1 max-lg:ring-hud/60' : ''}`}>
                       <span aria-hidden="true" className={`absolute inset-y-2.5 left-0 hidden w-0.5 rounded-full lg:block ${same(selection, { kind: 'project', id: p.id }) ? 'bg-hud' : on ? 'bg-hud/40' : 'bg-transparent'}`} />
                       <span className="text-[15px]">{p.label}</span>
-                      {p.meta && <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ti-400">{p.meta}</span>}
+                      {p.meta && <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">{p.meta}</span>}
                     </button>
                   </li>
                 )
@@ -204,8 +203,8 @@ function EvidencePanel({ focus, previewing, items, active, selection, onPick, on
   const [broken, setBroken] = useState(null)
 
   return (
-    <div role="region" aria-labelledby="evidence-heading" className="rounded-md bg-panel ring-1 ring-white/[0.07] lg:min-h-[21rem]">
-      <div className="flex min-h-[48px] flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 font-mono text-[11px] uppercase tracking-[0.16em]">
+    <div role="region" aria-labelledby="evidence-heading" className={`rounded-md bg-panel ring-1 ring-white/[0.07] ${focus ? 'lg:min-h-[21rem]' : ''}`} data-evidence-empty={!focus}>
+      <div className="flex min-h-[48px] flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 font-mono text-[11px] uppercase tracking-[0.08em]">
         <h3 id="evidence-heading" className="text-ti-400">Evidence readout</h3>
         <span className="flex items-center gap-4 text-ti-400">
           {previewing && <span>Preview · click to pin</span>}
@@ -213,7 +212,8 @@ function EvidencePanel({ focus, previewing, items, active, selection, onPick, on
         </span>
       </div>
 
-      {!focus && <p className="px-4 py-5 text-sm text-ti-300">Nothing selected.</p>}
+      {/* Empty: one compact line; detail space is reserved only once something is selected */}
+      {!focus && <p className="px-4 py-3 text-sm text-ti-300">Nothing selected.</p>}
 
       {note && (
         <div className="flex flex-wrap items-start gap-4 px-4 py-5">
@@ -221,7 +221,7 @@ function EvidencePanel({ focus, previewing, items, active, selection, onPick, on
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-3">
               <span className="text-lg font-medium text-white">{tool.label}</span>
-              <span className="rounded-sm bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ti-300">{note.badge}</span>
+              <span className="rounded-sm bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300">{note.badge}</span>
             </p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ti-100">{tool.context}</p>
             <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ti-300">{note.text}</p>
@@ -254,10 +254,10 @@ function EvidencePanel({ focus, previewing, items, active, selection, onPick, on
                   onError={() => setBroken(active.preview)} className="aspect-[4/3] w-full object-contain" />
               </a>
             ) : (
-              <div className="hidden aspect-[4/3] place-items-center rounded-sm bg-white/[0.03] font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400 md:grid">No image · {active.kind}</div>
+              <div className="hidden aspect-[4/3] place-items-center rounded-sm bg-white/[0.03] font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400 md:grid">No image · {active.kind}</div>
             )}
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">
                 <span>{categories.find((c) => c.id === toolById[active.tool].category).label}</span>
                 <span className="rounded-sm bg-white/[0.06] px-2 py-0.5 text-ti-300">{active.kind}</span>
               </p>
@@ -296,12 +296,12 @@ function Ledger({ selection, onClear }) {
   return (
     <div className="mt-8">
       {selection && (
-        <p className="mb-4 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-ti-400">
+        <p className="mb-4 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.08em] text-ti-400">
           Filtered to <span className="text-hud">{filterLabel}</span>
           <button type="button" onClick={onClear} className="min-h-[44px] text-ti-300 underline underline-offset-4 hover:text-white focus-visible:outline-hud">Show all</button>
         </p>
       )}
-      <div className={`hidden gap-4 border-b border-white/10 pb-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ti-400 md:grid ${cols}`}>
+      <div className={`hidden gap-4 border-b border-white/10 pb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400 md:grid ${cols}`}>
         <span>Program</span><span>Where used</span><span>Evidence</span><span>Proof</span>
       </div>
       <ul>
@@ -314,7 +314,7 @@ function Ledger({ selection, onClear }) {
             {e.link
               ? <Link to={e.link} className="inline-flex min-h-[44px] items-center text-sm text-white underline decoration-ti-400/60 underline-offset-4 focus-visible:outline-hud md:min-h-0 md:pt-1">{projectById[e.project].label}</Link>
               : <span className="text-sm text-white md:pt-1">{projectById[e.project].label}</span>}
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ti-300 md:pt-1.5">{e.kind}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300 md:pt-1.5">{e.kind}</span>
             <div className="min-w-0 text-sm leading-relaxed text-ti-300 md:pt-0.5">
               <p>{e.usage}</p>
               {e.original && <a href={asset(e.original)} target="_blank" rel="noreferrer" className={`w-fit md:mt-1 md:min-h-0 ${linkClass}`}>{e.originalLabel}</a>}
@@ -325,7 +325,7 @@ function Ledger({ selection, onClear }) {
           <li key={t.id} className={`grid gap-x-4 gap-y-1 border-b border-white/[0.06] py-3 md:items-center ${cols}`}>
             <span className="flex items-center gap-2.5 text-sm text-ti-100"><ToolMark id={t.id} size={24} />{t.label}</span>
             <span className="text-sm text-ti-400">No linked project</span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ti-400">{notes[t.note].badge}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">{notes[t.note].badge}</span>
             <span className="text-sm text-ti-300">{t.context} {notes[t.note].text}</span>
           </li>
         ))}

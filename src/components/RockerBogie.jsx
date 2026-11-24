@@ -1,5 +1,7 @@
-import { useId, useRef, useState } from 'react'
-import { control } from '../lib/controls.js'
+import { useId, useRef } from 'react'
+import useDemoSlider, { through } from '../lib/useDemoSlider.js'
+import { slider } from '../lib/controls.js'
+import { DemoControls, TrackMarks } from './DemoSliderParts.jsx'
 
 // Rocker-bogie on one side, after the PDR side-view concept sketch: the rocker
 // carries the front wheel and, at its rear end, the bogie pivot; the bogie
@@ -10,7 +12,9 @@ import { control } from '../lib/controls.js'
 // Wheel centres follow the terrain (a step under this side only, the far side
 // on flat ground); the bogie and rocker are rigid links solved from them with
 // small horizontal shifts ignored. The differential sets chassis pitch to the
-// mean of the two rocker angles: here half of this side's. Visitor-driven only.
+// mean of the two rocker angles: here half of this side's. On first view it
+// backs off the step and drives all three wheels over it (useDemoSlider); any
+// touch on the figure or slider hands over control.
 
 const INK = '#DCE7EE'
 const DIM = '#91A8B6'
@@ -24,6 +28,13 @@ const ROCKER = { pivot: [57.5, 22], knee: [122.5, 0], front: [122.5, -30] } // f
 // Slider: front-wheel centre relative to the step edge, in cm.
 const RANGE = [-35, 180]
 const START = 40
+// Front, middle and rear wheel centres over the step edge.
+const MARKS = [
+  { at: 0, label: 'F 0 cm' },
+  { at: X.front - X.mid, label: 'M 95 cm' },
+  { at: X.front - X.rear, label: 'R 150 cm' },
+]
+const DEMO = through([START, RANGE[0], RANGE[1]])
 
 const ground = (x) => {
   const u = Math.min(Math.max((x - (STEP_X - R)) / R, 0), 1)
@@ -49,14 +60,19 @@ function solve(position) {
 }
 
 export default function RockerBogie() {
-  const [position, setPosition] = useState(START)
+  const figureRef = useRef(null)
+  const demo = useDemoSlider({ ref: figureRef, initial: START, path: DEMO, duration: 7000 })
+  const position = demo.value
   const id = useId()
   const last = useRef(null)
+  const dragged = useRef(START) // unrounded drag position, cm
   const s = solve(position)
 
   // Horizontal drag drives the rover, in viewBox units (cm) per pixel.
   const drag = {
     onPointerDown: (event) => {
+      demo.takeover()
+      dragged.current = position
       last.current = event.clientX
       event.currentTarget.setPointerCapture(event.pointerId)
     },
@@ -66,7 +82,8 @@ export default function RockerBogie() {
       const scale = svg.viewBox.baseVal.width / svg.getBoundingClientRect().width
       const dx = (event.clientX - last.current) * scale
       last.current = event.clientX
-      setPosition((v) => clamp(Math.round(v + dx)))
+      dragged.current = clamp(dragged.current + dx)
+      demo.set(Math.round(dragged.current))
     },
     onPointerUp: () => (last.current = null),
     onPointerCancel: () => (last.current = null),
@@ -83,8 +100,8 @@ export default function RockerBogie() {
   const lift = (w) => (w[1] - R).toFixed(0)
 
   return (
-    <div className="min-w-0" data-rocker-bogie>
-      <div className="aspect-[2/1] w-full border border-white/10 bg-obsidian">
+    <div ref={figureRef} className="min-w-0" data-rocker-bogie>
+      <div className="aspect-[2/1] w-full bg-obsidian">
         <svg
           viewBox="-130 -100 260 130"
           role="img"
@@ -107,35 +124,35 @@ export default function RockerBogie() {
           {[s.pivot, s.bp].map((p, i) => (
             <circle key={i} cx={p[0] - cx} cy={-p[1]} r="3" fill="#070C16" stroke={CYAN} strokeWidth="1.4" />
           ))}
-          <text x="-124" y="24" fill={DIM} fontSize="8" className="font-mono">STEP {STEP_H} CM · DRAG TO DRIVE</text>
+          <text x="-124" y="24" fill={DIM} fontSize="8" className="font-mono">STEP {STEP_H} CM</text>
         </svg>
       </div>
 
-      <div className="mt-3 flex items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <label htmlFor={id} className="flex justify-between font-mono text-[11px] text-ti-300">
-            Front wheel past step edge (cm) <output htmlFor={id} className="tabular-nums text-white">{position} cm</output>
-          </label>
-          <input
-            id={id}
-            type="range"
-            min={RANGE[0]}
-            max={RANGE[1]}
-            value={position}
-            onChange={(event) => setPosition(Number(event.target.value))}
-            aria-valuetext={`${position} centimetres past the step edge`}
-            className="h-11 w-full cursor-pointer accent-cyan-400 md:h-6"
-          />
-        </div>
-        <button type="button" onClick={() => setPosition(START)} disabled={position === START} className={control()}>Reset</button>
+      <div className="mt-3">
+        <label htmlFor={id} className="flex justify-between font-mono text-[11px] text-ti-300">
+          Front wheel past step edge (cm) <output htmlFor={id} className="tabular-nums text-white">{position} cm</output>
+        </label>
+        <input
+          id={id}
+          type="range"
+          min={RANGE[0]}
+          max={RANGE[1]}
+          {...demo.inputProps}
+          aria-valuetext={`${position} centimetres past the step edge`}
+          className={slider}
+        />
+        <TrackMarks min={RANGE[0]} max={RANGE[1]} marks={MARKS} />
       </div>
-      <dl className="mt-2 grid grid-cols-3 gap-2 font-mono text-[11px]" aria-live="polite">
+      <div className="mt-2">
+        <DemoControls demo={demo} />
+      </div>
+      <dl className="mt-2 grid grid-cols-3 gap-2 font-mono text-[11px]" aria-live={demo.live}>
         {[
           ['Lift F/M/R', `${lift(s.front)}/${lift(s.mid)}/${lift(s.rear)} cm`],
           ['Rocker', `${deg(s.rocker).toFixed(1)}°`],
           ['Chassis', `${deg(s.pitch).toFixed(1)}°`],
         ].map(([k, v]) => (
-          <div key={k} className="border border-white/10 px-2 py-1.5">
+          <div key={k}>
             <dt className="text-ti-400">{k}</dt>
             <dd className="tabular-nums text-white">{v}</dd>
           </div>

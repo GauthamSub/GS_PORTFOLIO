@@ -7,15 +7,18 @@ import GearLabWalkthrough from '../components/GearLabWalkthrough.jsx'
 import EchoVisionPackaging from '../components/EchoVisionPackaging.jsx'
 import DeadboltInspector from '../components/DeadboltInspector.jsx'
 import BuildPack from '../components/BuildPack.jsx'
+import Explorer from '../components/Explorer.jsx'
+import ParkSenseRecorder from '../components/ParkSenseRecorder.jsx'
 import StopArmViews from '../components/StopArmViews.jsx'
 import MarionIterations from '../components/MarionIterations.jsx'
 import { asset } from '../data/experiences.js'
 import { caseStudies } from '../data/projectDetails.js'
 
 // Proof-first order, top to bottom:
-//   contribution → result → team scope (ProjectLayout) → #artifact →
-//   trade-off / failure-mode strip → #decisions (methodology, outcomes) →
-//   supporting media → #documents
+//   contribution → #artifact → status → role / tools / timeline →
+//   result / team (ProjectLayout) → trade-off / failure-mode strip →
+//   #decisions (methodology, outcomes) → supporting media → #documents →
+//   next project (ProjectLayout)
 
 // Interactive primary artifacts, by slug. `shown` is how many of the case
 // study's images the module already displays; the supporting gallery skips them.
@@ -25,7 +28,12 @@ const modules = {
     shown: 2,
     render: () => (
       <div className="space-y-6">
-        <ParkSenseSimulator />
+        <div>
+          <ParkSenseSimulator />
+          <Explorer id="event-recorder" title="Event recorder · 30 ms timeout vs ~1 s blocking wait" kind="Simulation">
+            <ParkSenseRecorder />
+          </Explorer>
+        </div>
         <ParkSenseSchematic />
         <StopArmViews />
         <BuildPack />
@@ -36,9 +44,9 @@ const modules = {
   echovision: { shown: 3, render: () => <EchoVisionPackaging /> },
   // /misc leads with the deadbolt lock drawings; its two images stay in the gallery.
   misc: { shown: 0, render: () => <DeadboltInspector /> },
-  // The NASA gallery repeats the module's images on purpose: the certificate
-  // and both drawings stay browsable at full size.
-  nasa: { shown: 0, render: (details) => <NasaSubsystems images={details.images} /> },
+  // The module shows both drawings (annotated crops, full originals linked);
+  // only the certificate is left for the gallery.
+  nasa: { shown: 2, render: () => <NasaSubsystems /> },
 }
 
 // One spec-sheet row: mono label in the left rail, content on the right.
@@ -52,7 +60,7 @@ function Block({ id, label, wide, children }) {
       aria-labelledby={headingId}
       className={`grid gap-x-10 gap-y-5 border-t border-white/10 py-12 first:border-t-0 first:pt-0 ${wide ? '' : 'md:grid-cols-[11rem_minmax(0,1fr)]'} ${id ? anchorOffset : ''}`}
     >
-      <h2 id={headingId} className="font-mono text-xs uppercase leading-relaxed tracking-[0.16em] text-ti-400">
+      <h2 id={headingId} className="font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-ti-400">
         {label}
       </h2>
       <div className="min-w-0">{children}</div>
@@ -67,7 +75,7 @@ function TradeOff({ tradeoff: [kind, title, text] }) {
       aria-label={kind}
       className="mb-10 grid gap-x-10 gap-y-2 border-l-2 border-white/20 pl-4 md:grid-cols-[calc(11rem-1rem-2px)_minmax(0,1fr)]"
     >
-      <p className="font-mono text-xs uppercase leading-relaxed tracking-[0.16em] text-ti-400">{kind}</p>
+      <p className="font-mono text-xs uppercase leading-relaxed tracking-[0.08em] text-ti-400">{kind}</p>
       <p className="max-w-[65ch] leading-relaxed text-ti-100">
         <strong className="font-medium text-white">{title}.</strong> {text}
       </p>
@@ -92,7 +100,7 @@ export default function ProjectPage({ project }) {
   const hasDocuments = details.documents.length > 0
   const gallery = project.slug === 'parksense' ? [] : details.images.slice(module ? module.shown : 1)
 
-  const proof = { contribution: details.contribution, result: details.result, team: details.team }
+  const proof = { contribution: details.contribution, status: details.status, result: details.result, team: details.team }
   if (project.slug === 'honda') return <ProjectLayout project={{ ...project, title: 'Incoming Spring 2027 Co-op', mobileTitle: 'Incoming Spring 2027 Co-op' }} {...proof} />
 
   const artifact = project.slug === 'marion' ? (
@@ -100,12 +108,12 @@ export default function ProjectPage({ project }) {
   ) : project.slug === 'onramp' ? (
     <div>
       <h3 className="text-xl text-white">10+ stakeholder interviews → Reph concept</h3>
-      <p className="my-4 text-sm leading-relaxed text-hud">Customer / partner interviews → field observations → proposed pickleball platform</p>
+      <p className="my-4 font-mono text-xs leading-relaxed text-ti-300">Customer / partner interviews → field observations → proposed pickleball platform</p>
       <MediaGallery images={[details.images[0]]} />
       <ol className="my-5 grid gap-4 text-sm leading-relaxed sm:grid-cols-3">
-        <li><strong className="text-hud">Listen.</strong> Interviews with customers and partners examined officiating needs and automated refereeing during play.</li>
-        <li><strong className="text-hud">Observe.</strong> Field observations informed the concept; court discovery, matchmaking, and line disputes appear in the team deck.</li>
-        <li><strong className="text-hud">Propose.</strong> Reph combines smartphone ball tracking, court maps, coaching, and stored clips. This is a team proposal, not validated referee hardware.</li>
+        <li><strong className="font-medium text-white">Listen.</strong> Interviews with customers and partners examined officiating needs and automated refereeing during play.</li>
+        <li><strong className="font-medium text-white">Observe.</strong> Field observations informed the concept; court discovery, matchmaking, and line disputes appear in the team deck.</li>
+        <li><strong className="font-medium text-white">Propose.</strong> Reph combines smartphone ball tracking, court maps, coaching, and stored clips. This is a team proposal, not validated referee hardware.</li>
       </ol>
     </div>
   ) : module ? (
@@ -138,7 +146,7 @@ export default function ProjectPage({ project }) {
         <ul className="max-w-[65ch] space-y-3.5 leading-relaxed text-ti-300">
           {details.outcomes.map((outcome) => (
             <li key={outcome} className="flex gap-4">
-              <span aria-hidden="true" className="mt-[0.8em] h-px w-4 shrink-0 bg-hud/70" />
+              <span aria-hidden="true" className="mt-[0.8em] h-px w-4 shrink-0 bg-white/30" />
               {outcome}
             </li>
           ))}
@@ -159,16 +167,19 @@ export default function ProjectPage({ project }) {
           )}
           {hasDocuments && (
             <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-              {details.documents.map(([href, label]) => (
+              {details.documents.map(([href, label, note]) => (
                 <li key={href}>
                   <a
                     href={asset(href)}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center justify-between gap-5 py-4 text-readout transition-colors hover:text-hud"
+                    className="group flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 py-4 text-white"
                   >
-                    <span>{label}</span>
-                    <span className="shrink-0 font-mono text-xs text-hud">Open PDF ↗</span>
+                    <span className="min-w-0">
+                      <span className="transition-colors group-hover:text-hud">{label}</span>
+                      {note && <span className="mt-1 block max-w-[65ch] text-sm leading-relaxed text-ti-300">{note}</span>}
+                    </span>
+                    <span className="shrink-0 font-mono text-xs text-hud">Open {href.toLowerCase().endsWith('.pdf') ? 'PDF' : 'image'} ↗</span>
                   </a>
                 </li>
               ))}
@@ -179,8 +190,18 @@ export default function ProjectPage({ project }) {
     },
   ].filter(Boolean)
 
-  const anchorLabels = { artifact: 'Artifact', decisions: 'Method', documents: 'Documents' }
-  const anchors = [...(artifact ? [['artifact', 'Artifact']] : []), ...blocks.filter((block) => block.id).map((block) => [block.id, anchorLabels[block.id]])]
+  // Jump links to the modules inside the artifact where a page has several;
+  // each target carries a scroll-margin for the fixed header.
+  const moduleAnchors = {
+    gearlab: [['sn-plot', 'S–N chart'], ['section-stress', 'Load cycle']],
+    nasa: [['packaging-review', 'Packaging review']],
+    parksense: [['timeout-demo', 'Simulator'], ['parksense-schematic', 'Schematic'], ['stop-arm', 'Stop arm']],
+  }
+  const anchorLabels = { decisions: 'Method', documents: 'Documents' }
+  const anchors = [
+    ...(moduleAnchors[project.slug] ?? (artifact ? [['artifact', 'Artifact']] : [])),
+    ...blocks.filter((block) => block.id).map((block) => [block.id, anchorLabels[block.id]]),
+  ]
 
   return (
     <ProjectLayout project={{ ...project, title: details.title }} {...proof} anchors={anchors}

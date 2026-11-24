@@ -149,7 +149,7 @@ export default function MediaGallery({ images, compact = false }) {
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute right-5 top-5 border border-white/15 bg-obsidian/85 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-ti-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+                  className="absolute right-5 top-5 border border-white/15 bg-obsidian/85 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                 >
                   Enlarge
                 </span>

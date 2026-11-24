@@ -61,9 +61,43 @@ const COMPONENTS = [
   },
 ]
 
+// Packaging constraints, each tied to the component whose geometry it governs
+// and to the photo that shows it. "Built" is what the photos document;
+// "next" is a proposal, not built and not measured.
+const CONSTRAINTS = [
+  {
+    id: 'fov',
+    label: 'Camera FOV clearance',
+    component: 'camera',
+    built: 'The lens shows through an aperture in the dark front band; the housing holds the camera at a fixed field of view.',
+    next: 'Record the aperture size and the camera view angle in CAD so clearance can be checked before printing. Neither is documented yet.',
+  },
+  {
+    id: 'audio',
+    label: 'Audio outlet path',
+    component: 'speaker',
+    built: 'Grille holes in the grey shell are the speaker outlet. The speaker itself sits behind the shell and is not visible.',
+    next: 'Compare alert loudness through the grille with the bare bench speaker. No sound measurement is on record.',
+  },
+  {
+    id: 'service',
+    label: 'Service / board access',
+    component: 'board',
+    built: 'The ESP32 board was wired and run outside the enclosure (bench photo). The exterior photo does not show how it is mounted or reached.',
+    next: 'Add and document an opening or removable panel for programming and wiring. None is shown in the photos.',
+  },
+]
+
 // The alert path, in order. A functional explanation, not a photographed installation.
 const PATH = ['camera', 'board', 'speaker']
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// The photo that shows a component: the current one if it has a shape there,
+// otherwise the other one. Phones show one photo at a time.
+const viewFor = (id, current) => {
+  const item = COMPONENTS.find((c) => c.id === id)
+  return item[current].shape ? current : VIEWS.find((v) => item[v.id].shape)?.id ?? current
+}
 
 // Bounding box of a shape, in derivative pixels: [left, top, right, bottom].
 function bounds({ circle, ellipse, rect }) {
@@ -72,26 +106,29 @@ function bounds({ circle, ellipse, rect }) {
   return [rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3]]
 }
 
-function Frame({ view, selected, lit, annotate, onSelect }) {
+function Frame({ view, current, visited, annotate, onSelect }) {
   const [w, h] = view.size
   const marked = COMPONENTS.filter((item) => item[view.id].shape)
 
   return (
     <figure className="min-w-0" data-echo-frame={view.id}>
       {/* 16:10 box with the 16:10 derivative: image, shapes and labels share one coordinate system */}
-      <div className="relative aspect-[16/10] overflow-hidden border border-white/10 bg-[#0B111C]">
+      <div className="relative aspect-[16/10] overflow-hidden bg-obsidian">
         <img src={asset(view.src)} alt={view.alt} width={w} height={h} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
         {annotate && (
           <>
             <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" className="absolute inset-0 h-full w-full">
               {marked.map((item) => {
-                const on = item.id === selected || lit.includes(item.id)
+                const on = item.id === current
+                const seen = visited.includes(item.id)
                 const { circle, ellipse, rect } = item[view.id].shape
                 const common = {
                   fill: on ? 'rgb(0 229 255 / 0.14)' : 'transparent',
-                  stroke: on ? '#00E5FF' : '#FFFFFF',
-                  strokeOpacity: on ? 1 : 0.7,
+                  stroke: on || seen ? '#00E5FF' : '#FFFFFF',
+                  strokeOpacity: on ? 1 : seen ? 0.6 : 0.7,
                   strokeWidth: on ? 2.5 : 1.5,
+                  strokeDasharray: seen && !on ? '6 5' : undefined,
+                  'data-state': on ? 'current' : seen ? 'visited' : 'idle',
                   vectorEffect: 'non-scaling-stroke',
                   className: 'cursor-pointer',
                   onClick: () => onSelect(item.id),
@@ -105,7 +142,8 @@ function Frame({ view, selected, lit, annotate, onSelect }) {
             {/* Upright HTML tags, anchored to each shape's box in the same derivative pixels */}
             {marked.map((item) => {
               const [left, top, , bottom] = bounds(item[view.id].shape)
-              const on = item.id === selected || lit.includes(item.id)
+              const on = item.id === current
+              const seen = visited.includes(item.id)
               const above = top / h > 0.12
               return (
                 <span
@@ -113,7 +151,7 @@ function Frame({ view, selected, lit, annotate, onSelect }) {
                   aria-hidden="true"
                   style={{ left: `${(left / w) * 100}%`, top: `${((above ? top : bottom) / h) * 100}%` }}
                   className={`pointer-events-none absolute whitespace-nowrap px-1.5 py-0.5 font-mono text-[11px] font-medium ${above ? '-translate-y-full' : ''} ${
-                    on ? 'bg-hud text-obsidian' : 'bg-obsidian/85 text-white'
+                    on ? 'bg-hud text-obsidian' : seen ? 'bg-obsidian/85 text-hud' : 'bg-obsidian/85 text-white'
                   }`}
                 >
                   {item[view.id].tag}
@@ -138,12 +176,22 @@ export default function EchoVisionPackaging() {
   const [viewId, setViewId] = useState('enclosure') // phones and tablets: one photo at a time
   const [annotate, setAnnotate] = useState(true)
   const [step, setStep] = useState(null) // alert-path trace: index into PATH, or null
-  const component = COMPONENTS.find((item) => item.id === selected)
+  const [mode, setMode] = useState('components') // or 'constraints'
+  const [constraintId, setConstraintId] = useState('fov')
+  const constraint = CONSTRAINTS.find((item) => item.id === constraintId)
+  // One timeline: during a trace the stage IS the selection, so the badge,
+  // the marker, the readout and the phone photo all read from `current`.
+  const current = mode === 'constraints' ? constraint.component : step === null ? selected : PATH[step]
+  const visited = step === null ? [] : PATH.slice(0, step)
+  const done = step === PATH.length - 1
+  const component = COMPONENTS.find((item) => item.id === current)
 
-  // Trace the alert path one stage at a time; reduced motion shows it all at once.
+  // Advance one stage at a time; reduced motion jumps to the end state.
   useEffect(() => {
-    if (step === null || step >= PATH.length - 1) return undefined
-    const timer = setTimeout(() => setStep((s) => s + 1), 900)
+    if (step === null) return undefined
+    setViewId((v) => viewFor(PATH[step], v))
+    if (step >= PATH.length - 1) return undefined
+    const timer = setTimeout(() => setStep((s) => s + 1), 1100)
     return () => clearTimeout(timer)
   }, [step])
 
@@ -151,25 +199,45 @@ export default function EchoVisionPackaging() {
     setAnnotate(true)
     setStep(reducedMotion() ? PATH.length - 1 : 0)
   }
-  const lit = step === null ? [] : PATH.slice(0, step + 1)
+  const pickConstraint = (id) => {
+    setConstraintId(id)
+    setViewId((v) => viewFor(CONSTRAINTS.find((item) => item.id === id).component, v))
+  }
+  const switchMode = (next) => {
+    setMode(next)
+    setStep(null)
+    setViewId((v) => viewFor(next === 'constraints' ? constraint.component : selected, v))
+  }
   const choose = (id) => {
+    setMode('components')
     setStep(null)
     setSelected(id)
+    setViewId((v) => viewFor(id, v))
   }
 
   return (
     <section className="min-w-0" data-echovision-packaging aria-labelledby="packaging-heading">
-      <div className="border border-hud/25 bg-[#0B111C] p-4 sm:p-5">
+      <div className="border border-white/10 bg-[#0B111C] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="packaging-heading" className="text-xl text-white">Enclosure &amp; bench electronics</h3>
           <div className="flex flex-wrap gap-2">
-            <button type="button" aria-pressed={annotate} onClick={() => setAnnotate((v) => !v)} className={control(annotate)}>
-              Show annotations
+            <button type="button" onClick={() => setAnnotate((v) => !v)} className={control()}>
+              {annotate ? 'Hide annotations' : 'Show annotations'}
             </button>
-            <button type="button" onClick={trace} className={control(step !== null)}>
-              Trace alert path
-            </button>
+            {mode === 'components' && (
+              <button type="button" onClick={trace} disabled={step !== null && !done} className={control()}>
+                {done ? 'Replay alert path' : 'Trace alert path'}
+              </button>
+            )}
           </div>
+        </div>
+
+        <div role="group" aria-label="Inspector view" className="mt-4 flex flex-wrap gap-2" data-echo-mode={mode}>
+          {[['components', 'Components'], ['constraints', 'Packaging constraints']].map(([value, text]) => (
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => switchMode(value)} className={control(mode === value)}>
+              {text}
+            </button>
+          ))}
         </div>
 
         <div role="group" aria-label="Photo" className="mt-4 grid grid-cols-2 gap-2 lg:hidden">
@@ -183,35 +251,66 @@ export default function EchoVisionPackaging() {
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
           {VIEWS.map((view) => (
             <div key={view.id} className={view.id === viewId ? '' : 'max-lg:hidden'}>
-              <Frame view={view} selected={selected} lit={lit} annotate={annotate} onSelect={choose} />
+              <Frame view={view} current={current} visited={visited} annotate={annotate} onSelect={choose} />
             </div>
           ))}
         </div>
 
+        {mode === 'constraints' ? (
+          <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]" data-constraints>
+            <div role="group" aria-label="Packaging constraint" className="grid gap-2 self-start">
+              {CONSTRAINTS.map((item) => (
+                <button key={item.id} type="button" aria-pressed={constraintId === item.id} aria-controls="echovision-constraint" onClick={() => pickConstraint(item.id)} className={`${control(constraintId === item.id)} justify-start text-left`}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <div id="echovision-constraint" aria-live="polite" className="min-w-0 border-l-2 border-white/20 pl-4">
+              <p className="text-lg text-white">{constraint.label}</p>
+              <p className="mt-1 text-[13px] text-ti-400">Governs: {component.label}</p>
+              <dl className="mt-3 space-y-3 text-sm leading-relaxed">
+                <div>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-white">Built · prototype, Feb–Mar 2026</dt>
+                  <dd className="mt-0.5 text-ti-300">{constraint.built}</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-amber-200">Proposed next iteration · not built</dt>
+                  <dd className="mt-0.5 text-ti-300">{constraint.next}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        ) : (
         <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
           <div role="group" aria-label="Component" className="grid grid-cols-2 gap-2 self-start md:grid-cols-1">
             {COMPONENTS.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                aria-pressed={selected === item.id}
+                aria-pressed={current === item.id}
                 aria-controls="echovision-part-detail"
                 onClick={() => choose(item.id)}
-                className={`${control(selected === item.id || lit.includes(item.id))} justify-start`}
+                data-visited={visited.includes(item.id)}
+                className={`${control(current === item.id)} justify-start ${visited.includes(item.id) ? 'border-dashed border-hud/60' : ''}`}
               >
                 {item.label}
               </button>
             ))}
           </div>
 
-          <div id="echovision-part-detail" aria-live="polite" className="min-w-0 border-l-2 border-hud/60 pl-4">
+          <div id="echovision-part-detail" aria-live="polite" className="min-w-0 border-l-2 border-white/20 pl-4">
+            {step !== null && (
+              <p className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-hud" data-trace-stage={step + 1}>
+                Alert path · stage {step + 1} of {PATH.length}{done ? ' · complete' : ''}
+              </p>
+            )}
             <p className="text-lg text-white">{component.label}</p>
             <p className="mt-1 text-[15px] text-ti-100">{component.role}</p>
             <dl className="mt-3 space-y-2 text-sm leading-relaxed">
               {VIEWS.map((view) => (
                 <div key={view.id}>
-                  <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">
-                    {view.label} · <span className={component[view.id].shape ? 'text-hud' : 'text-amber-200'}>{component[view.id].status}</span>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">
+                    {view.label} · <span className={component[view.id].shape ? 'text-ti-100' : 'text-amber-200'}>{component[view.id].status}</span>
                   </dt>
                   <dd className="mt-0.5 text-ti-300">{component[view.id].note}</dd>
                 </div>
@@ -220,7 +319,7 @@ export default function EchoVisionPackaging() {
             {step !== null && (
               <p className="mt-3 font-mono text-[11px] text-ti-300" data-alert-path>
                 Alert path: {PATH.map((id, i) => (
-                  <span key={id} className={lit.includes(id) ? 'text-hud' : ''}>
+                  <span key={id} className={id === current ? 'text-white' : visited.includes(id) ? 'text-hud' : ''}>
                     {i > 0 && ' → '}{COMPONENTS.find((c) => c.id === id).label}
                   </span>
                 ))}. Functional order, not a photographed installation.
@@ -229,13 +328,15 @@ export default function EchoVisionPackaging() {
           </div>
         </div>
 
+        )}
+
         <p className="mt-5 text-sm leading-relaxed text-ti-400">
           Outlines mark only what each photo shows. Neither photo shows the assembled interior.
         </p>
       </div>
 
-      <details className="mt-8 border-t border-hud/25 pt-5">
-        <summary className="cursor-pointer py-2 font-mono text-sm text-hud">Cockpit reference · no installed prototype or in-vehicle test</summary>
+      <details className="mt-8 border-t border-white/10 pt-5">
+        <summary className="min-h-11 cursor-pointer py-2 font-mono text-sm text-ti-100 underline decoration-white/25 underline-offset-4 hover:text-hud">Cockpit reference · no installed prototype or in-vehicle test</summary>
         <p className="my-4 max-w-[65ch] text-sm leading-relaxed text-ti-300">The Honda S2000 cockpit is a packaging reference. It does not show EchoVision installed.</p>
         <MediaGallery images={[{ src: '/assets/echovision/cockpit-reference.jpg', alt: 'Honda S2000 cockpit used only as a packaging reference', caption: 'Reference photo only · Honda S2000 cockpit' }]} compact />
       </details>

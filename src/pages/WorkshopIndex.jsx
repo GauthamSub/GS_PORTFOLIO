@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import ProjectLayout from '../components/ProjectLayout.jsx'
 import DeadboltInspector from '../components/DeadboltInspector.jsx'
 import { asset, misc } from '../data/experiences.js'
+import { caseStudies } from '../data/projectDetails.js'
 import { thumbnail } from '../data/media.js'
 
 // Compact entries: one artifact, one engineering decision, one link.
@@ -49,7 +50,7 @@ function Entry({ entry }) {
         ? <span className={`block aspect-[4/3] overflow-hidden rounded-sm ring-1 ring-white/10 ${entry.light ? 'bg-[#F4F6F8] p-1.5' : ''}`}><img src={asset(thumbnail(entry.image))} alt={entry.alt} loading="lazy" style={entry.position ? { objectPosition: entry.position } : undefined} className={`h-full w-full ${entry.light ? 'object-contain' : 'object-cover'}`} /></span>
         : <span aria-hidden="true" />}
       <div className="min-w-0">
-        <h2 className="text-lg text-white">{entry.title} <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">{entry.scope}</span></h2>
+        <h2 className="text-lg text-white">{entry.title} <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">{entry.scope}</span></h2>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ti-300">{entry.decision}</p>
         {link && <p className="mt-3">{link}</p>}
       </div>
@@ -59,7 +60,7 @@ function Entry({ entry }) {
 
 export default function WorkshopIndex() {
   return (
-    <ProjectLayout project={{ ...misc, title: 'Workshop' }} brief="Coursework and side builds in robotics, printed hardware and campus software." anchors={[["builds", "Builds"], ["lock", "Deadbolt inspection"]]}>
+    <ProjectLayout project={{ ...misc, title: 'Workshop', mobileTitle: 'Workshop' }} brief="Coursework and side builds in robotics, printed hardware and campus software." status={caseStudies.misc.status} anchors={[["builds", "Builds"], ["lock", "Deadbolt inspection"]]}>
       <section id="builds" className="scroll-mt-32" aria-label="Workshop build index">
         <div className="space-y-10">
           {entries.map((entry) => <Entry key={entry.title} entry={entry} />)}

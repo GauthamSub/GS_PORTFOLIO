@@ -89,7 +89,7 @@ export default function MachineShopInspector() {
       </figure>
 
       <div className="min-w-0">
-        <h3 id="air-motor-parts" className="font-mono text-[11px] uppercase tracking-[0.16em] text-ti-400">Components</h3>
+        <h3 id="air-motor-parts" className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Components</h3>
         <ul aria-labelledby="air-motor-parts" onKeyDown={stepParts} className="mt-3 grid grid-cols-2 gap-1.5 lg:grid-cols-1">
           {parts.map((item, i) => {
             const on = item.id === partId
@@ -113,17 +113,33 @@ export default function MachineShopInspector() {
         </ul>
 
         <div aria-live="polite" className="mt-6 border-t border-white/10 pt-5">
-          <p className="font-mono text-xs text-hud">{part.number}</p>
+          <p className="font-mono text-xs text-ti-400">{part.number}</p>
           <p className="mt-1 text-xl text-white">{part.label}</p>
           <p className="mt-2 text-[15px] leading-relaxed text-ti-300">{part.description}</p>
-          <ul aria-label="Visible features" className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-xs text-ti-100">
-            {part.features.map((feature) => (
-              <li key={feature} className="flex items-center gap-2">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-hud" />
-                {feature}
-              </li>
-            ))}
+          {/* Features know which photo shows them */}
+          <ul aria-label="Visible features" className="mt-4 divide-y divide-white/[0.06] border-y border-white/[0.06]" data-features>
+            {part.features.map((feature) => {
+              const here = feature.in.includes(view.id)
+              const there = feature.in.find((id) => id !== view.id)
+              return (
+                <li key={feature.name} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1.5" data-feature={feature.name} data-here={here}>
+                  <span className={`text-[14px] ${here ? 'text-white' : 'text-ti-300'}`}>{feature.name}</span>
+                  {here ? (
+                    <span className="font-mono text-[11px] text-ti-400">In this photo</span>
+                  ) : there ? (
+                    <button type="button" onClick={() => setViewId(there)} className="min-h-11 font-mono text-[12px] text-hud underline underline-offset-4 md:min-h-8">
+                      See this feature · {viewLabels[there]}
+                    </button>
+                  ) : (
+                    <a href="#photos" className="inline-flex min-h-11 items-center font-mono text-[12px] text-hud underline underline-offset-4 md:min-h-8">
+                      See this feature · reverse-faces photo below
+                    </a>
+                  )}
+                </li>
+              )
+            })}
           </ul>
+          <p className="mt-3 text-[13px] leading-relaxed text-ti-400" data-process>{part.process}</p>
         </div>
 
         <p className="mt-6 border-l border-white/15 pl-3 text-sm leading-relaxed text-ti-400">

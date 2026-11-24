@@ -1,7 +1,8 @@
-import { useId, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { asset } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
 import { control } from '../lib/controls.js'
+import EvidenceTag from './EvidenceTag.jsx'
 
 // S–N inspector: the specimen and the chart, linked. Every plotted point is a
 // test the rotating-beam deck states in text (stress amplitude, cycles, slide).
@@ -35,6 +36,40 @@ const INK = '#DCE7EE'
 const DIM = '#91A8B6'
 
 const fmt = (n) => n.toLocaleString('en-US')
+
+// CSV of the eight tests stated in the deck text, with slide references.
+function downloadCsv() {
+  const rows = [['test', 'stress_amplitude_MPa', 'cycles', 'result', 'source_slide', 'specimen']]
+  for (const t of TESTS.slice().sort((a, b) => a.cycles - b.cycles)) {
+    rows.push([`T${t.id}`, t.stress, t.cycles, t.runout ? 'runout (no failure at 1e7)' : 'failure', t.slide, t.specimen ?? ''])
+  }
+  const csv = rows.map((r) => r.map((v) => (/[",]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v)).join(',')).join('\n')
+  const url = URL.createObjectURL(new Blob([`${csv}\n`], { type: 'text/csv' }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'gearlab-rbf-tabulated-tests.csv' })
+  document.body.append(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
+// SVG units per CSS pixel for a viewBox `width` wide. Text sizes are
+// max(desktop size, 11 px × this), so phone labels stay readable instead of
+// shrinking with the drawing.
+function useUnits(width) {
+  const ref = useRef(null)
+  const [k, setK] = useState(1)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const ro = new ResizeObserver(([entry]) => {
+      const w = entry.contentRect.width
+      if (w) setK(width / w)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [width])
+  return [ref, (base, px = 11) => Math.max(base, px * k), k]
+}
 const pow10 = (e) => `10${'⁰¹²³⁴⁵⁶⁷⁸⁹'[e]}`
 
 // Specimen profile (as the hero rig): Ø44 shanks, Ø34 steps, Ø18 waist. Schematic.
@@ -44,8 +79,9 @@ const SPECIMEN =
 
 function Specimen({ test }) {
   const color = test ? (test.runout ? CYAN : RED) : DIM
+  const [ref, fs] = useUnits(340)
   return (
-    <svg viewBox="-170 -70 340 140" role="img" aria-label="Specimen profile with the smallest cross-section highlighted, and a magnified view of the waist" className="w-full">
+    <svg ref={ref} viewBox="-170 -70 340 140" role="img" aria-label="Specimen profile with the smallest cross-section highlighted, and a magnified view of the waist" className="w-full">
       <defs>
         <clipPath id="sn-lens">
           <circle cx="0" cy="-35" r="30" />
@@ -63,7 +99,7 @@ function Specimen({ test }) {
       {/* Critical region: the waist, where d is smallest and bending stress highest */}
       <path d="M-22 -10.5C-11 -9 11 -9 22 -10.5V10.5C11 9 -11 9 -22 10.5Z" fill={color} fillOpacity="0.45" stroke={color} strokeWidth="1.5" className="transition-colors" data-waist />
       <path d="M0 -9V9" stroke="#FFFFFF" strokeWidth="1" />
-      <text x="0" y="33" textAnchor="middle" fill={INK} fontSize="8" className="font-mono">d min</text>
+      <text x="0" y="33" textAnchor="middle" fill={INK} fontSize={fs(8)} className="font-mono">d min</text>
       </g>
       {/* Inspection lens: the waist at 2.6×, lifted above the specimen */}
       <path d="M0 -4V21" stroke={color} strokeWidth="1" strokeDasharray="2 2" />
@@ -76,10 +112,10 @@ function Specimen({ test }) {
           <path d="M-12 -9.3H12M-12 9.3H12" stroke={color} strokeWidth="0.8" />
         </g>
       </g>
-      <text x="36" y="-54" fill={RED} fontSize="8" className="font-mono">+σ outer fibre (tension)</text>
-      <text x="36" y="-12" fill={CYAN} fontSize="8" className="font-mono">−σ outer fibre (compression)</text>
-      <text x="-165" y="-60" fill={DIM} fontSize="7.5" className="font-mono">×2.6 LENS · WAIST</text>
-      <text x="165" y="68" textAnchor="end" fill={DIM} fontSize="7.5" className="font-mono">PROFILE AFTER SLIDE 8 · NOT TO SCALE</text>
+      <text x="36" y="-54" fill={RED} fontSize={fs(8)} className="font-mono">+σ tension</text>
+      <text x="36" y="-12" fill={CYAN} fontSize={fs(8)} className="font-mono">−σ compression</text>
+      <text x="-165" y="-56" fill={DIM} fontSize={fs(7.5)} className="font-mono">×2.6 waist</text>
+      <text x="165" y="68" textAnchor="end" fill={DIM} fontSize={fs(7.5)} className="font-mono">Slide 8 · not to scale</text>
     </svg>
   )
 }
@@ -94,9 +130,25 @@ export default function SnInspector() {
   const [sel, setSel] = useState(13)
   const [show, setShow] = useState({ failures: true, runouts: true, fit: true })
   const [source, setSource] = useState(false)
-  const listId = useId()
-  const test = TESTS.find((t) => t.id === sel)
-  const visible = (t) => (t.runout ? show.runouts : show.failures)
+  const [chartRef, fs, k] = useUnits(420)
+  const visibleIn = (layers) => (t) => (t.runout ? layers.runouts : layers.failures)
+  const visible = visibleIn(show)
+  const test = TESTS.find((t) => t.id === sel) ?? null
+  // Hiding the selected point's layer moves the selection to the nearest
+  // visible test (by cycles); with nothing visible the selection clears, so
+  // the readout never describes an invisible marker.
+  const toggle = (id) => {
+    const next = { ...show, [id]: !show[id] }
+    setShow(next)
+    if (!test || visibleIn(next)(test)) return
+    const nearest = TESTS.filter(visibleIn(next)).sort(
+      (a, b) => Math.abs(Math.log10(a.cycles / test.cycles)) - Math.abs(Math.log10(b.cycles / test.cycles)),
+    )[0]
+    setSel(nearest ? nearest.id : null)
+  }
+  // Point hit areas: at least 44 px across on any screen.
+  const hit = Math.max(11, 22 * k)
+  const dot = Math.max(5, 6 * k)
   const fitPath = Array.from({ length: 51 }, (_, k) => {
     const n = 10 ** (3 + k / 10)
     return `${k ? 'L' : 'M'}${px(n).toFixed(1)} ${py(FIT(n)).toFixed(1)}`
@@ -109,22 +161,22 @@ export default function SnInspector() {
     if (!step || !order.length) return
     event.preventDefault()
     const i = order.findIndex((t) => t.id === sel)
-    setSel(order[(i + step + order.length) % order.length].id)
+    setSel(order[i < 0 ? 0 : (i + step + order.length) % order.length].id)
   }
 
   const btn = control
 
   return (
-    <section className="border border-hud/25 bg-[#0B111C] p-4 sm:p-5" aria-labelledby="sn-heading" data-sn-inspector>
+    <section className="border border-white/10 bg-[#0B111C] p-4 sm:p-5" aria-labelledby="sn-heading" data-sn-inspector>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="sn-heading" className="text-xl text-white">Specimen and S–N chart, linked</h3>
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400">6061-T6 · R = −1 · 8 of 14 tests tabulated</p>
+        <EvidenceTag kind="measured">Measured · 6061-T6 · R = −1 · 8 of 14 tests tabulated</EvidenceTag>
       </div>
 
       <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {/* Specimen */}
         <div className="min-w-0">
-          <Specimen test={visible(test) ? test : null} />
+          <Specimen test={test && visible(test) ? test : null} />
           <p className="mt-2 text-[13px] leading-relaxed text-ti-300">
             Bending stress peaks at the outer fibres of the smallest diameter: σ = 32M / (πd³) (slide 8). Every point on the chart is that stress amplitude, at the waist.
           </p>
@@ -134,7 +186,7 @@ export default function SnInspector() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Chart layers">
             {layers.map(([id, text]) => (
-              <button key={id} type="button" aria-pressed={show[id]} disabled={source} onClick={() => setShow((s) => ({ ...s, [id]: !s[id] }))} className={`${btn(show[id])} disabled:opacity-40`}>
+              <button key={id} type="button" aria-pressed={show[id]} disabled={source} onClick={() => toggle(id)} className={`${btn(show[id])} disabled:opacity-40`}>
                 {text}
               </button>
             ))}
@@ -143,51 +195,58 @@ export default function SnInspector() {
             </button>
           </div>
 
-          <div className="mt-2 aspect-[42/29] w-full border border-white/10 bg-obsidian">
+          <div className="mt-2 aspect-[42/29] w-full bg-obsidian">
             {source ? (
               <img src={asset(thumbnail('/assets/gearlab/sn-figure.png'))} alt="Slide 17 S-N chart: experimental failures, runouts at ten million cycles, reference data and the experimental fit" className="h-full w-full bg-[#F4F6F8] object-contain p-1" />
             ) : (
-              <svg viewBox="0 0 420 290" role="group" aria-label="S-N chart of the tabulated tests. Use the arrow keys to move between tests." tabIndex={0} onKeyDown={onKey} className="block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-hud/60" data-sn-chart>
+              <svg ref={chartRef} viewBox="0 0 420 290" role="group" aria-label="S-N chart of the tabulated tests. Use the arrow keys to move between tests." tabIndex={0} onKeyDown={onKey} className="block h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-hud/60" data-sn-chart>
                 {/* Axes and grid: fixed, whatever is shown */}
                 {[3, 4, 5, 6, 7, 8].map((e) => (
                   <g key={e}>
                     <path d={`M${px(10 ** e)} ${Y0}V${Y1}`} stroke={DIM} strokeOpacity="0.18" />
-                    <text x={px(10 ** e)} y={Y1 + 14} textAnchor="middle" fill={DIM} fontSize="10" className="font-mono">{pow10(e)}</text>
+                    <text x={px(10 ** e)} y={Y1 + 4 + fs(10)} textAnchor="middle" fill={DIM} fontSize={fs(10)} className="font-mono">{pow10(e)}</text>
                   </g>
                 ))}
-                {[100, 200, 300, 400, 500, 600, 800, 1000].map((s) => (
+                {(k > 1 ? [100, 200, 500, 1000] : [100, 200, 300, 400, 500, 600, 800, 1000]).map((s) => (
                   <g key={s}>
                     <path d={`M${X0} ${py(s)}H${X1}`} stroke={DIM} strokeOpacity={s === 100 || s === 1000 ? 0.3 : 0.12} />
-                    <text x={X0 - 6} y={py(s) + 3} textAnchor="end" fill={DIM} fontSize="9" className="font-mono">{s}</text>
+                    <text x={X0 - 6} y={py(s) + fs(9) / 3} textAnchor="end" fill={DIM} fontSize={fs(9)} className="font-mono">{s}</text>
                   </g>
                 ))}
                 <path d={`M${X0} ${Y0}V${Y1}H${X1}`} fill="none" stroke={DIM} strokeOpacity="0.6" />
-                <text x={(X0 + X1) / 2} y="284" textAnchor="middle" fill={INK} fontSize="10" className="font-mono">CYCLES TO FAILURE, N</text>
-                <text x="12" y={(Y0 + Y1) / 2} textAnchor="middle" fill={INK} fontSize="10" className="font-mono" transform={`rotate(-90 12 ${(Y0 + Y1) / 2})`}>σa, MPa</text>
+                <text x={(X0 + X1) / 2} y="286" textAnchor="middle" fill={INK} fontSize={fs(10)} className="font-mono">Cycles to failure, N</text>
+                <text x={fs(10)} y={(Y0 + Y1) / 2} textAnchor="middle" fill={INK} fontSize={fs(10)} className="font-mono" transform={`rotate(-90 ${fs(10)} ${(Y0 + Y1) / 2})`}>σa, MPa</text>
                 <path d={`M${px(1e7)} ${Y0}V${Y1}`} stroke={CYAN} strokeOpacity="0.45" strokeDasharray="3 4" />
-                <text x={px(1e7) - 4} y={Y0 + 10} textAnchor="end" fill={CYAN} fillOpacity="0.8" fontSize="9" className="font-mono">RUNOUT 10⁷</text>
+                <text x={px(1e7) - 4} y={Y0 + fs(9)} textAnchor="end" fill={CYAN} fillOpacity="0.8" fontSize={fs(9)} className="font-mono">Runout 10⁷</text>
                 {show.fit && <path d={fitPath} fill="none" stroke={RED} strokeOpacity="0.75" strokeWidth="1.5" />}
 
                 {/* Guides from the selected test to both axes */}
-                {visible(test) && (
-                  <g data-guides>
-                    <path d={`M${X0} ${py(test.stress)}H${px(test.cycles)}V${Y1}`} fill="none" stroke="#FFFFFF" strokeOpacity="0.7" strokeDasharray="4 3" />
-                    <rect x={X0 + 2} y={py(test.stress) - 15} width="66" height="13" fill="#05080F" />
-                    <text x={X0 + 5} y={py(test.stress) - 5} fill="#FFFFFF" fontSize="9.5" className="font-mono">{test.stress} MPa</text>
-                    <rect x={px(test.cycles) - (test.cycles >= 1e7 ? 66 : 4)} y={Y1 - 15} width="64" height="13" fill="#05080F" />
-                    <text x={px(test.cycles) + (test.cycles >= 1e7 ? -5 : 0)} y={Y1 - 5} textAnchor={test.cycles >= 1e7 ? 'end' : 'start'} fill="#FFFFFF" fontSize="9.5" className="font-mono">{fmt(test.cycles)}</text>
-                  </g>
-                )}
+                {test && visible(test) && (() => {
+                  const f = fs(9.5)
+                  const w = (text) => text.length * f * 0.62 + 6
+                  const sLabel = `${test.stress} MPa`
+                  const nLabel = fmt(test.cycles)
+                  const right = test.cycles >= 1e7
+                  return (
+                    <g data-guides>
+                      <path d={`M${X0} ${py(test.stress)}H${px(test.cycles)}V${Y1}`} fill="none" stroke="#FFFFFF" strokeOpacity="0.7" strokeDasharray="4 3" />
+                      <rect x={X0 + 2} y={py(test.stress) - f - 5} width={w(sLabel)} height={f + 3} fill="#05080F" />
+                      <text x={X0 + 5} y={py(test.stress) - 5} fill="#FFFFFF" fontSize={f} className="font-mono">{sLabel}</text>
+                      <rect x={px(test.cycles) - (right ? w(nLabel) + 2 : 4)} y={Y1 - f - 5} width={w(nLabel)} height={f + 3} fill="#05080F" />
+                      <text x={px(test.cycles) + (right ? -5 : 0)} y={Y1 - 5} textAnchor={right ? 'end' : 'start'} fill="#FFFFFF" fontSize={f} className="font-mono">{nLabel}</text>
+                    </g>
+                  )
+                })()}
 
                 {TESTS.filter(visible).map((t) => {
                   const on = t.id === sel
                   const c = t.runout ? CYAN : RED
                   return (
                     <g key={t.id} onClick={() => setSel(t.id)} className="cursor-pointer" data-test={t.id} data-selected={on}>
-                      <circle cx={px(t.cycles)} cy={py(t.stress)} r="11" fill="transparent" />
-                      {on && <circle cx={px(t.cycles)} cy={py(t.stress)} r="9" fill="none" stroke="#FFFFFF" strokeWidth="1.2" />}
-                      <circle cx={px(t.cycles)} cy={py(t.stress)} r="5" fill={t.runout ? '#05080F' : c} stroke={c} strokeWidth="2" />
-                      {t.runout && <path d={`M${px(t.cycles) + 7} ${py(t.stress)}h9m-3 -3l3 3l-3 3`} fill="none" stroke={c} strokeWidth="1.3" />}
+                      <circle cx={px(t.cycles)} cy={py(t.stress)} r={hit} fill="transparent" />
+                      {on && <circle cx={px(t.cycles)} cy={py(t.stress)} r={dot + 4} fill="none" stroke="#FFFFFF" strokeWidth="1.2" />}
+                      <circle cx={px(t.cycles)} cy={py(t.stress)} r={dot} fill={t.runout ? '#05080F' : c} stroke={c} strokeWidth="2" />
+                      {t.runout && <path d={`M${px(t.cycles) + dot + 2} ${py(t.stress)}h9m-3 -3l3 3l-3 3`} fill="none" stroke={c} strokeWidth="1.3" />}
                     </g>
                   )
                 })}
@@ -195,42 +254,73 @@ export default function SnInspector() {
             )}
           </div>
 
-          {/* The same tests as buttons: the keyboard and screen-reader route */}
-          <ul id={listId} className="mt-2 flex flex-wrap gap-1.5" aria-label="Tabulated tests">
-            {TESTS.slice().sort((a, b) => a.cycles - b.cycles).map((t) => (
-              <li key={t.id}>
-                <button
-                  type="button"
-                  aria-pressed={t.id === sel}
-                  disabled={!visible(t)}
-                  onClick={() => setSel(t.id)}
-                  className={`min-h-[44px] min-w-[44px] cursor-pointer border px-2 font-mono text-[11px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-hud disabled:cursor-not-allowed disabled:opacity-30 md:min-h-[30px] ${
-                    t.id === sel ? 'border-white text-white' : t.runout ? 'border-hud/40 text-hud' : 'border-red-400/40 text-red-300'
-                  }`}
-                >
-                  T{t.id}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {/* The same tests as a table: same selection, keyboard and screen-reader route */}
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse text-left font-mono text-[12px] tabular-nums" data-sn-table>
+              <caption className="sr-only">Tabulated rotating-beam tests, sorted by cycles. Select a test to show it on the chart.</caption>
+              <thead className="text-ti-400">
+                <tr className="border-b border-white/10">
+                  <th scope="col" className="py-1.5 pr-3 font-normal">Test</th>
+                  <th scope="col" className="py-1.5 pr-3 text-right font-normal">σa, MPa</th>
+                  <th scope="col" className="py-1.5 pr-3 text-right font-normal">N, cycles</th>
+                  <th scope="col" className="py-1.5 pr-3 font-normal">Result</th>
+                  <th scope="col" className="py-1.5 text-right font-normal">Slide</th>
+                </tr>
+              </thead>
+              <tbody>
+                {TESTS.slice().sort((a, b) => a.cycles - b.cycles).map((t) => {
+                  const on = t.id === sel
+                  const shown = visible(t)
+                  return (
+                    <tr key={t.id} data-row={t.id} data-selected={on} className={`border-b border-white/[0.06] ${on ? 'bg-white/[0.06] text-white' : shown ? 'text-ti-100' : 'text-ti-400'}`}>
+                      <th scope="row" className="py-0.5 pr-3 font-normal">
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          disabled={!shown}
+                          onClick={() => setSel(t.id)}
+                          className={`min-h-[44px] min-w-[44px] cursor-pointer px-1 text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-hud disabled:cursor-not-allowed disabled:no-underline md:min-h-[30px] ${on ? 'text-hud' : ''}`}
+                        >
+                          T{t.id}
+                        </button>
+                      </th>
+                      <td className="pr-3 text-right">{t.stress}</td>
+                      <td className="pr-3 text-right">{fmt(t.cycles)}</td>
+                      <td className={`pr-3 ${shown ? (t.runout ? 'text-hud' : 'text-red-300') : ''}`}>{t.runout ? 'Runout' : 'Failure'}{shown ? '' : ' · hidden'}</td>
+                      <td className="text-right">{t.slide}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" onClick={downloadCsv} className={`${control()} mt-3`} data-csv>
+            Download CSV · 8 tabulated tests
+          </button>
         </div>
       </div>
 
       {/* Readout */}
-      <div className="mt-4 grid gap-x-6 gap-y-1 border-t border-hud/15 pt-3 font-mono text-[12px] sm:grid-cols-[auto_1fr]" aria-live="polite" data-sn-readout>
-        <p className="text-white">
-          Test {test.id}
-          {test.specimen && <span className="ml-2 text-ti-300">{test.specimen}</span>}
-        </p>
-        <p className={test.runout ? 'text-hud' : 'text-red-300'}>
-          {test.stress} MPa · {fmt(test.cycles)} cycles · {test.runout ? 'Runout: reached 10⁷ cycles without failure' : 'Failure'}
-        </p>
-        <p className="text-ti-300 sm:col-span-2">
-          {test.runout ? 'Marked with an asterisk on the slide: not a failure-life measurement. ' : ''}Source: deck slide {test.slide}.{' '}
-          <a href={`${asset(DECK)}#page=${test.slide}`} target="_blank" rel="noreferrer" className="text-hud underline underline-offset-4">
-            Open slide ↗
-          </a>
-        </p>
+      <div className="mt-4 grid gap-x-6 gap-y-1 border-t border-white/10 pt-3 font-mono text-[12px] sm:grid-cols-[auto_1fr]" aria-live="polite" data-sn-readout={test ? test.id : 'none'}>
+        {test ? (
+          <>
+            <p className="text-white">
+              Test {test.id}
+              {test.specimen && <span className="ml-2 text-ti-300">{test.specimen}</span>}
+            </p>
+            <p className={test.runout ? 'text-hud' : 'text-red-300'}>
+              {test.stress} MPa · {fmt(test.cycles)} cycles · {test.runout ? 'Runout: reached 10⁷ cycles without failure' : 'Failure'}
+            </p>
+            <p className="text-ti-300 sm:col-span-2">
+              {test.runout ? 'Marked with an asterisk on the slide: not a failure-life measurement. ' : ''}Source: deck slide {test.slide}.{' '}
+              <a href={`${asset(DECK)}#page=${test.slide}`} target="_blank" rel="noreferrer" className="text-hud underline underline-offset-4">
+                Open slide ↗
+              </a>
+            </p>
+          </>
+        ) : (
+          <p className="text-ti-300 sm:col-span-2">No test selected: failures and runouts are both hidden.</p>
+        )}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-ti-300">
         Fit on slide 17: σ = 816.0 · N^−0.078. The deck reports 14 tests from 125.64 to 565.38 MPa; six of them appear only as markers on the source chart, so they are not re-plotted. Reference data from the chart is omitted.

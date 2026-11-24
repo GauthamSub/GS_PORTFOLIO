@@ -44,7 +44,7 @@ function DrawingCard({ item, order }) {
         <p className="mt-2 text-[15px] leading-relaxed text-ti-300">{item.caption}</p>
         <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[8.5rem_minmax(0,1fr)]">
           {facts.map(([term, value]) => [
-            <dt key={term} className="font-mono text-[11px] uppercase tracking-[0.14em] text-ti-400 sm:pt-0.5">{term}</dt>,
+            <dt key={term} className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400 sm:pt-0.5">{term}</dt>,
             <dd key={`${term}-v`} className="text-ti-100 max-sm:mb-2">{value}</dd>,
           ])}
         </dl>
@@ -58,6 +58,12 @@ export default function DrawingLibrary() {
   const [filter, setFilter] = useState('All')
   const [query, setQuery] = useState('')
   const visible = drawings.filter((item) => (filter === 'All' || (filter === 'Assemblies' ? item.assembly : item.tool === (filter === 'CAD / NX' ? 'Siemens NX' : filter))) && `${item.title} ${item.tool} ${item.caption} ${item.context} ${item.material} ${item.project}`.toLowerCase().includes(query.trim().toLowerCase()))
+  const filtered = query.trim() !== '' || filter !== 'All'
+  // One click clears both the search text and the category.
+  const reset = () => {
+    setQuery('')
+    setFilter('All')
+  }
   const lockSet = lockOrder.map((title) => visible.find((item) => item.title === title)).filter(Boolean)
   const controls = (
     <section aria-label="Drawing search and filters">
@@ -66,7 +72,10 @@ export default function DrawingLibrary() {
       <div role="group" aria-label="Filter drawings" className="mt-4 flex flex-wrap gap-2">
         {filters.map((name) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)} className={control(filter === name)}>{name}</button>)}
       </div>
-      <p className="mt-4 font-mono text-xs text-ti-400" role="status">{visible.length} of {drawings.length} drawings</p>
+      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="font-mono text-xs text-ti-400" role="status">{visible.length} of {drawings.length} drawings</p>
+        {filtered && <button type="button" onClick={reset} className={control()}>Reset filters</button>}
+      </div>
     </section>
   )
 
@@ -83,7 +92,12 @@ export default function DrawingLibrary() {
           </div>
           <ol className="grid gap-x-8 gap-y-12 md:grid-cols-2">{lockSet.map((item) => <li key={item.title}><DrawingCard item={item} order={lockOrder.indexOf(item.title) + 1} /></li>)}</ol>
         </section>}
-        {visible.length === 0 && <p className="py-6 text-ti-100">No matching drawings. Try another caption or select All.</p>}
+        {visible.length === 0 && (
+          <p className="py-6 text-ti-100">
+            No drawings match{query.trim() ? ` “${query.trim()}”` : ''}{filter !== 'All' ? ` in ${filter}` : ''}.{' '}
+            <button type="button" onClick={reset} className="min-h-11 text-hud underline underline-offset-4">Reset filters</button>
+          </p>
+        )}
         <p className="mt-12 max-w-[70ch] text-sm leading-relaxed text-ti-400">Drawing scales refer to the original sheets. Screen previews are resized. CAD screenshots have no title block; use their case study for fabrication context.</p>
       </section>
     </ProjectLayout>

@@ -6,15 +6,17 @@
 //   letterbox around it is a light matte instead of obsidian.
 //   Leave `images` empty when there are no real project photos: the gallery
 //   section is then skipped. Do not put the company logo here.
-// documents: [href, label]
-// contribution / result / team: the proof-first page opening, in that order,
-//   above the primary artifact. `team` separates team scope from personal work.
+// contribution: one sentence, above the primary artifact. status: plain, where
+//   the work stands (amber, under the artifact). result / team follow the
+//   role / tools / timeline row. `team` separates team scope from personal work.
+// documents: [href, label, note?] — the page's one Documents section.
 // tradeoff: [kind, title, text] for the callout strip under the artifact.
 //   `kind` is "Engineering trade-off" or "Failure mode". Omit when nothing is documented yet.
 export const caseStudies = {
   "honda": {
     "title": "Honda Transmission Manufacturing Plant Co-op",
     "contribution": "Incoming High Pressure Die Casting co-op at Honda’s Transmission Manufacturing Plant, Russells Point, Ohio, Jan – May 2027.",
+    "status": "Incoming, Spring 2027 (January – May 2027).",
     "result": "Placement confirmed. The work has not started, so no results are shown yet.",
     "methods": [
       [
@@ -35,6 +37,7 @@ export const caseStudies = {
   "gearlab": {
     "title": "OSU Gear and Power Transmission Laboratory (GearLab)",
     "contribution": "I run rotating beam and gear bending fatigue tests, control the rigs through LabVIEW, write the operating procedures and inspect specimens with contour scanning and microscopy.",
+    "status": "Ongoing since January 2026.",
     "result": "14 rotating-beam tests from 125.64 to 565.38 MPa, plotted on a preliminary S-N chart with runouts at 10^7 cycles.",
     "team": "Undergraduate research under Dr. Isaac Hong.",
     "tradeoff": [
@@ -71,6 +74,7 @@ export const caseStudies = {
   "nasa": {
     "title": "NASA L'SPACE Mission Concept Academy",
     "contribution": "As mechanical design lead, I modeled the sampling arm, rocker-bogie suspension, chassis and solar packaging in Siemens NX.",
+    "status": "Complete, December 2025.",
     "result": "Preliminary design review completed; Mission Concept Academy certificate, December 2025.",
     "team": "15-person team. Mission deliverables and the PDR were team work. Concept study only: no flight or field validation.",
     "tradeoff": [
@@ -128,6 +132,7 @@ export const caseStudies = {
   "onramp": {
     "title": "OnRamp Student Innovation Program",
     "contribution": "I worked on concept design and customer discovery for Reph, an automated pickleball referee concept, through 10+ stakeholder interviews and field observations.",
+    "status": "Complete, August 2026.",
     "result": "A proposed concept, presented in the summer 2026 OnRamp deck.",
     "team": "Team proposal. No referee hardware was built.",
     "tradeoff": [
@@ -166,6 +171,7 @@ export const caseStudies = {
   "echovision": {
     "title": "EchoVision",
     "contribution": "I designed the hardware and the 3D-printed enclosure that holds the ESP32-CAM, speaker and battery with the camera’s field of view fixed.",
+    "status": "Prototype assembled, March 2026.",
     "result": "An assembled prototype, documented in the enclosure and wiring photos.",
     "team": "Personal project. The cockpit image is a packaging reference, not an installed system.",
     "tradeoff": [
@@ -214,6 +220,7 @@ export const caseStudies = {
   "marion": {
     "title": "OSU Marion Campus & Early Engineering Projects",
     "contribution": "I designed a teaching universal testing machine in SolidWorks for 3+ test types, with part drawings, a BOM and assembly plans.",
+    "status": "Complete, July 2025.",
     "result": "Five design iterations to a documented design. No fabricated-machine measurements are claimed.",
     "team": "The research report covers early team concepts; the SolidWorks design scope comes from the résumé.",
     "tradeoff": [
@@ -268,6 +275,7 @@ export const caseStudies = {
   "parksense": {
     "title": "ParkSense: Garage Parking Assistant",
     "contribution": "I wired the ultrasonic sensor, keypad, LED matrix and servo, modeled the enclosure in SolidWorks and wrote non-blocking firmware.",
+    "status": "Prototype built and tested, October 2026.",
     "result": "A 30 ms pulseIn timeout keeps the keypad responsive when an echo is missed. The tested build used a cardboard housing.",
     "tradeoff": [
       "Failure mode",
@@ -329,11 +337,18 @@ export const caseStudies = {
         "caption": "Stop-arm CAD"
       }
     ],
-    "documents": [] // listed in the build pack (BuildPack.jsx)
+    "documents": [
+      ["/assets/Parksense stuff/ME2900 Prototype Proposal.pdf", "Proposal", "Parking-assistant objective, proposed components, and intended operation."],
+      ["/assets/Parksense stuff/Prototype Component Check-off - Gautham Subramanian.pdf", "Component check-off", "Component selection and integration checklist."],
+      ["/assets/Parksense stuff/Prototype Circuit schematic.png", "Circuit schematic", "Sensor, keypad, matrix, feedback, and servo connections."],
+      ["/assets/Parksense stuff/ME2900 Prototype Report.pdf", "Report & firmware", "Control logic, millis() scheduling, and the 30 ms missing-echo timeout. The report uses the project name EchoCar."],
+      ["/assets/Parksense stuff/ME2900 Prototype Poster - Gautham Subramanian.pdf", "Prototype poster", "Integrated prototype overview, published as EchoCar."]
+    ]
   },
   "misc": {
     "title": "Miscellaneous Projects",
     "contribution": "Coursework and side builds: dimensioned deadbolt drawings, a LEGO Mindstorms rover and printed parts.",
+    "status": "Ongoing, 2024 – present.",
     "tradeoff": [
       "Engineering trade-off",
       "What the drawings do not define",

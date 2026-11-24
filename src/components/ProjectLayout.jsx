@@ -5,13 +5,13 @@ import { thumbnail } from '../data/media.js'
 // Shared shell for every project subpage (Stark HUD theme), laid out as an
 // engineering spec sheet. The 3-bar menu, grid, and corner reticles come from
 // RootLayout. This adds, top to bottom:
-//   back link → org / title / logo plate → my contribution → result →
-//   team scope → primary artifact → facts line → anchor links →
-//   page sections (children) → previous / next project footer.
+//   back link → org / title / logo plate → one-sentence contribution →
+//   role / timeline / status / tools → jump links → primary artifact →
+//   result / team → page sections (children) → one "Next project" link.
 //
 //   <ProjectLayout
 //     project={experiences.find((p) => p.slug === 'honda')}
-//     contribution="What I did." result="What it showed." team="Team scope."
+//     contribution="What I did." status="Where it stands." result="What it showed." team="Team scope."
 //     anchors={[['artifact', 'Artifact'], ['decisions', 'Decisions']]}
 //   >
 //     <section id="artifact" className={anchorOffset}>…</section>
@@ -21,13 +21,11 @@ import { thumbnail } from '../data/media.js'
 // over the first 6rem (7rem on lg), so a target must stop below them.
 export const anchorOffset = 'scroll-mt-28 lg:scroll-mt-32'
 
-// Walk order for the footer: the seven teeth, then Miscellaneous, then wrap.
-const sequence = [...experiences, misc]
+// Walk order for the Next link: the seven teeth, then the Workshop, then wrap.
+const sequence = [...experiences, { ...misc, label: 'Workshop' }]
 
-const eyebrow = 'font-mono text-xs uppercase tracking-[0.18em] text-ti-400'
-// Hairline grid: 1px gaps over a tinted backing read as 1px rules at any column count.
-// Used only for the previous / next links, which are real controls.
-const hairlineGrid = 'grid gap-px border border-white/10 bg-white/10'
+const eyebrow = 'font-mono text-xs uppercase tracking-[0.08em] text-ti-400'
+const label = 'font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400'
 
 // Marion's red darkens toward the image edge, so its edge is faded into the plate.
 const featherMask = {
@@ -36,74 +34,72 @@ const featherMask = {
   maskComposite: 'intersect',
 }
 
-// Role, tools, domain, timeline: one quiet line of facts under the artifact.
-function SpecStrip({ project }) {
+// Role, timeline, status, tools: one compact row, above the artifact, so the
+// visitor knows what the page is before a multi-screen module starts. Status is
+// amber: work in progress, never read as a selection or a finished result.
+function Facts({ project, status }) {
   const cells = [
     ['Role', project.specRole || project.role],
-    ['Tools', project.tools],
-    ['Domain', project.domain],
     ['Timeline', project.period],
+    ['Status', status],
+    ['Tools', project.tools],
   ].filter(([, value]) => value)
+  if (!cells.length || project.slug === 'drawings') return null
 
   return (
-    <dl aria-label="Project facts" className="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-white/10 pt-6 lg:grid-cols-4">
+    <dl aria-label="Project facts" className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-5" data-facts>
       {cells.map(([term, value]) => (
-        <div key={term} className="min-w-0">
-          <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-ti-400">{term}</dt>
-          <dd className="mt-1.5 break-words text-[15px] leading-snug text-ti-100">{value}</dd>
+        <div key={term} className="min-w-0 max-w-full">
+          <dt className={label}>{term}</dt>
+          <dd className={`mt-1 break-words text-[15px] leading-snug ${term === 'Status' ? 'text-amber-200' : 'text-ti-100'}`} {...(term === 'Status' ? { 'data-status': true } : {})}>{value}</dd>
         </div>
       ))}
     </dl>
   )
 }
 
-// Proof-first opening: what I did, where it stands, what it showed, and what was team work.
-// Status is amber: work in progress, never read as a selection or a finished result.
-function Proof({ contribution, status, result, team }) {
+// What the work showed and what was team work, after the artifact.
+function Findings({ result, team }) {
   const rows = [
-    ['My contribution', contribution],
-    ['Status', status],
     ['Result', result],
     ['Team scope', team],
   ].filter(([, text]) => text)
   if (!rows.length) return null
   return (
-    <dl className="mt-8 max-w-[68ch] space-y-5">
-      {rows.map(([term, text], i) => (
+    <dl className="mt-8 grid max-w-[68ch] gap-5">
+      {rows.map(([term, text]) => (
         <div key={term}>
-          <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-ti-400">{term}</dt>
-          <dd className={`mt-1.5 leading-relaxed ${i === 0 ? 'text-lg text-white sm:text-xl' : term === 'Status' ? 'text-amber-200' : 'text-ti-100'}`}>{text}</dd>
+          <dt className={label}>{term}</dt>
+          <dd className="mt-1 leading-relaxed text-ti-100">{text}</dd>
         </div>
       ))}
     </dl>
   )
 }
 
-function StepLink({ project, direction }) {
-  const next = direction === 'next'
-
+// One clear way forward at the foot of every case study.
+function NextLink({ project }) {
   return (
-    <Link
-      to={project.path}
-      rel={next ? 'next' : 'prev'}
-      className={`group flex flex-col gap-3 bg-obsidian px-5 py-6 transition-colors hover:bg-hud/[0.06] ${next ? 'sm:items-end sm:text-right' : ''}`}
-    >
-      <span className="font-mono text-xs uppercase tracking-[0.16em] text-ti-400">
-        {next ? 'Next →' : '← Previous'}
-      </span>
-      <span className="text-xl font-medium tracking-[-0.01em] text-readout transition-colors group-hover:text-white">
-        {project.label}
-      </span>
-    </Link>
+    <nav aria-label="Next project" className="mt-20 border-t border-white/10 pt-8">
+      <Link
+        to={project.path}
+        rel="next"
+        className="group inline-flex min-h-11 flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hud"
+      >
+        <span className={label}>Next project</span>
+        <span className="text-2xl font-medium tracking-[-0.01em] text-white transition-colors group-hover:text-hud">
+          {project.label} <span aria-hidden="true">→</span>
+        </span>
+      </Link>
+    </nav>
   )
 }
 
 // Pages outside the walk order (Workshop subpages) pass their own `back` link
-// and get no previous / next footer.
-export default function ProjectLayout({ project, contribution, status, result, team, brief, anchors = [], primaryArtifact, indexControls, back = { to: '/#gear-hub', label: 'All work' }, children }) {
+// and, optionally, their own `next` project.
+export default function ProjectLayout({ project, contribution, status, result, team, brief, anchors = [], primaryArtifact, indexControls, back = { to: '/#gear-hub', label: 'All work' }, next, children }) {
   const position = sequence.findIndex((item) => item.slug === project.slug)
-  const previous = sequence[(position - 1 + sequence.length) % sequence.length]
-  const next = sequence[(position + 1) % sequence.length]
+  const following = next ?? (position >= 0 ? sequence[(position + 1) % sequence.length] : null)
 
   return (
     <main className="reading-surface mx-auto min-h-svh max-w-5xl px-6 pb-24 pt-24 text-readout md:px-10 lg:pt-28">
@@ -138,24 +134,25 @@ export default function ProjectLayout({ project, contribution, status, result, t
           )}
         </div>
         {brief && <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ti-100">{brief}</p>}
-        <Proof contribution={contribution} status={status} result={result} team={team} />
+        {contribution && (
+          <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-white sm:text-xl" data-contribution>{contribution}</p>
+        )}
       </header>
 
-      {indexControls && <div className="mt-8">{indexControls}</div>}
-      {primaryArtifact && <div className="mt-10">{primaryArtifact}</div>}
-      {project.slug !== 'drawings' && <SpecStrip project={project} />}
-      {/* Plain hash links: the browser moves both the scroll position and the
-          keyboard starting point to the target. */}
+      <Facts project={project} status={status} />
+      {/* Jump links sit above the modules they reach. Plain hash links: the
+          browser moves both the scroll position and the keyboard starting
+          point; every target carries a scroll-margin for the fixed header. */}
       {anchors.length > 1 && (
-        <nav aria-label="On this page" className="mt-6">
+        <nav aria-label="On this page" className="mt-4">
           <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            {anchors.map(([id, label]) => (
+            {anchors.map(([id, text]) => (
               <li key={id}>
                 <a
                   href={`#${id}`}
                   className="inline-flex min-h-[44px] items-center text-ti-100 underline decoration-white/25 underline-offset-[5px] transition-colors hover:text-hud hover:decoration-hud"
                 >
-                  {label}
+                  {text}
                 </a>
               </li>
             ))}
@@ -163,14 +160,13 @@ export default function ProjectLayout({ project, contribution, status, result, t
         </nav>
       )}
 
+      {indexControls && <div className="mt-8">{indexControls}</div>}
+      {primaryArtifact && <div className="mt-8">{primaryArtifact}</div>}
+      <Findings result={result} team={team} />
+
       <div className="mt-12">{children}</div>
 
-      {position >= 0 && (
-        <nav aria-label="More projects" className={`${hairlineGrid} mt-20 sm:grid-cols-2`}>
-          <StepLink project={previous} direction="previous" />
-          <StepLink project={next} direction="next" />
-        </nav>
-      )}
+      {following && <NextLink project={following} />}
     </main>
   )
 }

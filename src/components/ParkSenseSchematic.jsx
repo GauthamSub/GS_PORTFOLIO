@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import AnnotatedFigure from './AnnotatedFigure.jsx'
+import { control } from '../lib/controls.js'
 
 // Wiring diagram beside the built prototype. Picking a component outlines it
 // in both. Pin assignments are the ones in the prototype report and its sketch.
@@ -64,16 +65,17 @@ export default function ParkSenseSchematic() {
   const part = parts.find((item) => item.id === selected)
 
   return (
-    <div className="min-w-0 border border-hud/25 bg-[#0B111C] p-5 sm:p-6" data-parksense-schematic>
+    <div id="parksense-schematic" className="min-w-0 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-parksense-schematic>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Annotated schematic</h3>
-        <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-ti-400">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">
           Diagram to hardware
         </span>
       </div>
 
-      <ol aria-label="Trace the control path" className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs">
-        {['hcsr04', 'arduino', 'matrix', 'servo'].map((id, index) => <li key={id} className="flex items-center gap-2"><span aria-hidden="true" className="text-ti-300">{index ? '→' : '01'}</span><button type="button" onClick={() => setSelected(id)} className="min-h-11 border-b border-hud/40 px-2 text-hud hover:border-hud">{parts.find(item => item.id === id).label}</button></li>)}
+      {/* Read-only signal order; the component group below is the one selector. */}
+      <ol aria-label="Control path" className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs text-ti-300">
+        {['hcsr04', 'arduino', 'matrix', 'servo'].map((id, index) => <li key={id} className="flex items-center gap-2">{index > 0 && <span aria-hidden="true" className="text-ti-400">→</span>}<span className={selected === id ? 'text-white' : ''}>{parts.find(item => item.id === id).label}</span></li>)}
       </ol>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Circuit components">
@@ -84,9 +86,7 @@ export default function ParkSenseSchematic() {
             aria-pressed={selected === item.id}
             aria-controls="parksense-part-detail"
             onClick={() => setSelected(item.id)}
-            className={`min-h-[44px] cursor-pointer border px-3.5 font-mono text-xs transition-colors hover:border-hud focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hud ${
-              selected === item.id ? 'border-hud bg-hud/10 text-hud' : 'border-hud/25 text-readout'
-            }`}
+            className={control(selected === item.id)}
           >
             {item.label}
           </button>
@@ -96,11 +96,11 @@ export default function ParkSenseSchematic() {
       <div
         id="parksense-part-detail"
         aria-live="polite"
-        className="mt-5 grid gap-x-8 gap-y-2 border-l-2 border-hud/60 pl-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
+        className="mt-5 grid gap-x-8 gap-y-2 border-l-2 border-white/20 pl-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
       >
         <div>
           <p className="text-lg text-white">{part.label}</p>
-          <p className="mt-1 font-mono text-xs text-hud">{part.pins}</p>
+          <p className="mt-1 font-mono text-xs text-ti-300">{part.pins}</p>
         </div>
         <p className="max-w-[52ch] text-sm leading-relaxed text-ti-300">{part.note}</p>
       </div>
