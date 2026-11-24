@@ -606,7 +606,7 @@ function Readout({ item }) {
             src={asset(thumbnail(src))}
             alt={alt}
             style={{ backgroundColor: item.logo ? item.plate : undefined, rotate: rotation }}
-            className={`aspect-square w-full border border-white/10 ${
+            className={`aspect-square w-full rounded-md border border-white/10 ${
               containLogo ? 'object-contain p-2' : 'object-cover'
             }`}
           />
