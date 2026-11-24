@@ -16,8 +16,8 @@ import { L1, L2 } from '../lib/samplingArm.js'
 const G = 200
 const up = (z) => G - z
 const CYAN = '#00E5FF'
-const GHOST = '#3B5163'
 const INK = '#DCE7EE'
+const RIM = '#8AA5BA'
 
 const SKETCH = { src: '/assets/MCA schematic.png', alt: 'PDR concept sketch of the rover, side and top views, with dimensions' }
 const NX = { src: '/assets/Shovel Arm NX.png', alt: 'Siemens NX drawing of the sampling system, two links with joint diameters and a scoop detail' }
@@ -68,12 +68,12 @@ function Part({ id, active, children }) {
     <g
       data-subsystem={id}
       data-active={on}
-      fill={on ? (active === id ? 'rgb(0 229 255 / 0.14)' : '#0F1E2B') : 'none'}
-      stroke={on ? (active === id ? CYAN : INK) : GHOST}
-      strokeOpacity={on ? 1 : 0.45}
-      strokeWidth={active === id ? 1.6 : 1.1}
+      opacity={on ? 1 : 0.5}
+      fill="#172B3A"
+      stroke={active === id ? '#77DFED' : RIM}
+      strokeWidth={active === id ? 1.1 : 0.8}
       strokeLinejoin="round"
-      className="transition-[stroke,stroke-opacity,fill] duration-300"
+      className="transition-[opacity,stroke] duration-200 motion-reduce:transition-none"
     >
       {children}
     </g>
@@ -81,34 +81,81 @@ function Part({ id, active, children }) {
 }
 
 function Diagram({ active }) {
-  const wheel = (x) => <circle key={x} cx={x} cy={up(14)} r="14" />
+  const id = useId()
   return (
-    <svg viewBox="-40 0 210 222" role="img" aria-label="Simplified rover side view with the selected subsystem highlighted" className="h-full w-full">
-      <path d={`M-38 ${G}H168`} stroke={INK} strokeOpacity="0.35" />
+    <svg viewBox="-40 0 210 222" role="img" aria-label="Rover concept side elevation, front at left, with the selected subsystem highlighted" className="h-full w-full">
+      <defs>
+        <linearGradient id={`${id}-stage`} x2="0" y2="1">
+          <stop stopColor="#0A111B" />
+          <stop offset="1" stopColor="#102436" />
+        </linearGradient>
+        <linearGradient id={`${id}-hull`} x2="0" y2="1">
+          <stop stopColor="#7897AB" />
+          <stop offset=".2" stopColor="#4F6F84" />
+          <stop offset="1" stopColor="#253B4D" />
+        </linearGradient>
+        <radialGradient id={`${id}-tire`}>
+          <stop offset=".6" stopColor="#263849" />
+          <stop offset=".83" stopColor="#0B1521" />
+          <stop offset="1" stopColor="#324557" />
+        </radialGradient>
+        <pattern id={`${id}-grid`} width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M10 0H0V10" fill="none" stroke="#91A8B6" strokeOpacity=".15" strokeWidth=".45" />
+        </pattern>
+      </defs>
+      <rect x="-40" width="210" height="222" fill={`url(#${id}-stage)`} />
+      <rect x="-40" width="210" height="222" fill={`url(#${id}-grid)`} />
+      <path d={`M-38 ${G}H168`} stroke={INK} strokeOpacity="0.35" strokeWidth=".7" />
       <Part id="chassis" active={active}>
-        <path d={`M0 ${up(52)}H135V${up(76)}H0Z`} />
-        <path d={`M62 ${up(76)}V${up(84)}H78V${up(76)}`} />
+        <path d={`M0 ${up(76)}L7 ${up(81)}H138L145 ${up(76)}L138 ${up(63)}H0Z`} fill="#3D5B70" />
+        <path d={`M0 ${up(76)}H145V${up(59)}L135 ${up(52)}H8L0 ${up(60)}Z`} fill={`url(#${id}-hull)`} />
+        <path d={`M7 ${up(58)}H138M30 ${up(73)}V${up(61)}M105 ${up(73)}V${up(61)}`} fill="none" strokeOpacity=".45" strokeWidth=".62" />
+        <path d={`M112 ${up(70)}H136M112 ${up(67)}H136M112 ${up(64)}H136`} fill="none" stroke="#182837" strokeWidth="1.3" strokeLinecap="round" />
+        <path d={`M2 ${up(72)}H9V${up(67)}H2`} fill="#C3D7DF" stroke="#40586A" strokeWidth=".55" />
       </Part>
       <Part id="suspension" active={active}>
-        {[14, 88, 136].map(wheel)}
         {/* Rocker: front leg, pivot on the body, rear end at the bogie pivot */}
-        <path d={`M14 ${up(14)}V${up(48)}L70 ${up(64)}L112 ${up(46)}`} fill="none" strokeWidth="3" />
         {/* Bogie: diagonal to the middle wheel, leg to the rear wheel */}
-        <path d={`M88 ${up(14)}L112 ${up(46)}H136V${up(14)}`} fill="none" strokeWidth="3" />
-        <circle cx="70" cy={up(64)} r="3.5" />
-        <circle cx="112" cy={up(46)} r="3.5" />
+        <g fill="none" strokeLinecap="round">
+          <path d={`M88 ${up(14)}L112 ${up(46)}H136V${up(14)}`} stroke="#248696" strokeWidth="5" />
+          <path d={`M88 ${up(14)}L112 ${up(46)}H136V${up(14)}`} stroke="#94D7E1" strokeWidth="1.3" />
+          <path d={`M14 ${up(14)}V${up(48)}L70 ${up(64)}L112 ${up(46)}`} stroke="#5A758A" strokeWidth="6" />
+          <path d={`M14 ${up(14)}V${up(48)}L70 ${up(64)}L112 ${up(46)}`} strokeWidth="1.5" />
+        </g>
+        {[14, 88, 136].map((x) => (
+          <g key={x} transform={`translate(${x} ${up(14)})`}>
+            <circle r="14" fill={`url(#${id}-tire)`} />
+            <circle r="12.3" fill="none" stroke="#9AB4C6" strokeWidth="1.4" strokeDasharray="1.8 2.6" />
+            <circle r="8.8" fill="#132232" strokeWidth=".65" />
+            <path d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3" fill="none" stroke="#9FB8CA" strokeWidth="1.4" />
+            <circle r="3" fill={INK} stroke="#24394C" strokeWidth=".8" />
+          </g>
+        ))}
+        <circle cx="70" cy={up(64)} r="3.7" />
+        <circle cx="112" cy={up(46)} r="3.7" />
+        <g fill={INK} stroke="none">
+          <circle cx="70" cy={up(64)} r="1.3" />
+          <circle cx="112" cy={up(46)} r="1.3" />
+        </g>
       </Part>
       <Part id="top" active={active}>
-        <path d={`M78 ${up(77)}L128 ${up(77)}L128 ${up(84)}L82 ${up(80)}Z`} />
-        <path d={`M14 ${up(76)}V${up(165)}`} fill="none" strokeWidth="2.5" />
-        <path d={`M8 ${up(148)}H22V${up(156)}H8Z`} />
-        <path d={`M3 ${up(172)}Q14 ${up(160)} 25 ${up(172)}`} fill="none" strokeWidth="2" />
-        <path d={`M14 ${up(165)}V${up(180)}`} fill="none" />
+        <path d={`M78 ${up(79)}L128 ${up(85)}L134 ${up(93)}L84 ${up(87)}Z`} fill="#2C4962" />
+        <path d={`M78 ${up(79)}L128 ${up(85)}V${up(81)}L78 ${up(76)}Z`} fill="#173249" />
+        <path d={`M90 ${up(80.4)}L96 ${up(88.4)}M102 ${up(81.9)}L108 ${up(89.9)}M114 ${up(83.3)}L120 ${up(91.3)}`} fill="none" strokeWidth=".55" />
+        <path d={`M9 ${up(81)}H21V${up(88)}H9Z`} fill="#2C4860" />
+        <path d={`M13 ${up(88)}V${up(165)}H16V${up(88)}Z`} fill="#809BAC" />
+        <path d={`M8 ${up(148)}H22V${up(156)}H8Z`} fill="#456477" />
+        <circle cx="11.5" cy={up(152)} r="1.8" fill="#B5DBE9" stroke="none" />
+        <path d={`M3 ${up(172)}Q14 ${up(159)} 25 ${up(172)}Q14 ${up(161)} 3 ${up(172)}Z`} fill="#91ACBF" strokeWidth="1" />
+        <path d={`M14 ${up(165)}V${up(180)}`} fill="none" strokeWidth="1.2" />
       </Part>
       <Part id="arm" active={active}>
-        <path d={`M0 ${up(68)}L-16 ${up(80)}L-24 ${up(34)}`} fill="none" strokeWidth="3" />
-        <circle cx="-16" cy={up(80)} r="3" />
-        <path d={`M-30 ${up(34)}H-18L-21 ${up(22)}H-30Z`} />
+        <path d={`M0 ${up(68)}L-16 ${up(80)}L-24 ${up(34)}`} fill="none" stroke="#47677B" strokeWidth="5.6" />
+        <path d={`M0 ${up(68)}L-16 ${up(80)}L-24 ${up(34)}`} fill="none" strokeWidth="1.4" />
+        <circle cy={up(68)} r="3.5" />
+        <circle cx="-16" cy={up(80)} r="3.5" />
+        <path d={`M-30 ${up(34)}H-18L-21 ${up(22)}H-30L-34 ${up(27)}Z`} fill="#48697E" />
+        <path d={`M-33 ${up(27)}H-25L-21 ${up(31)}`} fill="none" strokeWidth=".65" />
       </Part>
       {/* Sketch dimensions */}
       <g stroke="#91A8B6" fill="#91A8B6" fontSize="7.5" className="font-mono">
@@ -117,7 +164,6 @@ function Diagram({ active }) {
         <path d={`M160 ${up(0)}V${up(180)}M157 ${up(0)}H163M157 ${up(180)}H163`} fill="none" strokeWidth="0.75" />
         <text x="166" y={up(90)} stroke="none" transform={`rotate(-90 166 ${up(90)})`} textAnchor="middle">1.8 m</text>
       </g>
-      <text x="-38" y="9" fill="#91A8B6" fontSize="6" letterSpacing="0.06em" className="font-mono">CONCEPTUAL · FRONT LEFT, AS IN THE SKETCH</text>
     </svg>
   )
 }
@@ -138,22 +184,25 @@ function Reach() {
   const t = [e[0] + L2 * Math.cos(a2), e[1] + L2 * Math.sin(a2)]
   const P = ([x, y]) => `${(x * S).toFixed(1)} ${(-y * S).toFixed(1)}`
   const reach = Math.hypot(...t)
+  const arm = `M0 0L${P(e)}L${P(t)}`
 
   return (
     <div className="min-w-0" data-reach>
-      <svg viewBox="-150 -150 300 300" role="img" aria-label={`Planar reach envelope from ${(L1 - L2).toFixed(1)} to ${(L1 + L2).toFixed(1)} millimetres. Tool tip ${Math.round(reach)} millimetres from the shoulder.`} className="mx-auto block w-full max-w-[22rem]">
-        <path fillRule="evenodd" d={`M${(L1 + L2) * S} 0A${(L1 + L2) * S} ${(L1 + L2) * S} 0 1 0 ${-(L1 + L2) * S} 0A${(L1 + L2) * S} ${(L1 + L2) * S} 0 1 0 ${(L1 + L2) * S} 0ZM${(L1 - L2) * S} 0A${(L1 - L2) * S} ${(L1 - L2) * S} 0 1 1 ${-(L1 - L2) * S} 0A${(L1 - L2) * S} ${(L1 - L2) * S} 0 1 1 ${(L1 - L2) * S} 0Z`} fill="rgb(0 229 255 / 0.08)" stroke={CYAN} strokeOpacity="0.5" strokeDasharray="4 3" />
+      <svg viewBox="-150 -150 300 300" role="img" aria-label={`Planar reach envelope from ${(L1 - L2).toFixed(1)} to ${(L1 + L2).toFixed(1)} millimetres. Tool tip ${Math.round(reach)} millimetres from the shoulder.`} className="mx-auto block w-full max-w-[22rem] rounded-sm border border-white/10 bg-[#101D2A]">
+        <circle r={(L1 + L2) * S} fill="#162B3A" stroke="#587B90" strokeWidth=".8" strokeDasharray="3 3" />
+        <circle r={(L1 - L2) * S} fill="#101D2A" stroke="#587B90" strokeWidth=".8" strokeDasharray="3 3" />
         <path d={`M-145 0H145M0 -145V145`} stroke="#91A8B6" strokeOpacity="0.25" />
-        <path d={`M0 0L${P(e)}L${P(t)}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        <circle r={(180 / 2) * S * 1.6} cx={e[0] * S} cy={-e[1] * S} fill="#0B111C" stroke={CYAN} strokeWidth="1.5" />
-        <circle r={(120 / 2) * S * 1.6} fill="#0B111C" stroke={CYAN} strokeWidth="1.5" />
-        <circle cx={t[0] * S} cy={-t[1] * S} r="3" fill="#F87171" />
-        <g fill="#91A8B6" fontSize="8" className="font-mono">
-          <text x="4" y="-4">SHOULDER Ø120</text>
-          <text x={e[0] * S + 8} y={-e[1] * S - 6}>ELBOW Ø180</text>
-          <text x={(L1 + L2) * S * 0.71 + 2} y={-(L1 + L2) * S * 0.71 - 2}>{(L1 + L2).toFixed(1)} mm</text>
-          <text x="4" y={-(L1 - L2) * S - 3}>{(L1 - L2).toFixed(1)}</text>
+        <path d={`M0 0L${P(t)}`} fill="none" stroke="#8FABC0" strokeOpacity=".6" strokeWidth=".8" strokeDasharray="3 3" />
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d={arm} stroke="#0B131E" strokeWidth="12" />
+          <path d={arm} stroke="#698BA2" strokeWidth="9" />
+          <path d={arm} stroke="#B9D0DC" strokeWidth="1.6" />
         </g>
+        <circle r={(180 / 2) * S * 1.6} cx={e[0] * S} cy={-e[1] * S} fill="#203A4C" stroke="#92BCD0" strokeWidth="1.2" />
+        <circle r="3" cx={e[0] * S} cy={-e[1] * S} fill={INK} />
+        <circle r={(120 / 2) * S * 1.6} fill="#203A4C" stroke="#92BCD0" strokeWidth="1.2" />
+        <circle r="2.4" fill={INK} />
+        <circle cx={t[0] * S} cy={-t[1] * S} r="4.2" fill="#0B1926" stroke={CYAN} strokeWidth="1.35" />
       </svg>
       {[
         [ids[0], 'Shoulder', shoulder, setShoulder, -180, 180],
