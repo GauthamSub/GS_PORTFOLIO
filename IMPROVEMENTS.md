@@ -5,6 +5,13 @@ STATUS: IN PROGRESS
 ## Priority Fixes
 
 - [x] Stop automatic slider motion when reduced motion changes while a project page is open.
-- [ ] Split project and library code from the initial homepage bundle.
+- [x] Split project and library code from the initial homepage bundle. Entry chunk 727 kB → 586 kB before compression.
 
 ## Discovered Improvements
+
+### Pass 1
+
+- [ ] Moderate — Allow typing signed NASA arm target coordinates without rewriting an unfinished value.
+- [ ] Moderate — Restore a valid GearLab test selection when a chart layer becomes visible again.
+- [ ] Moderate — Return keyboard focus to the relevant control after clearing Skills or Drawing Library state.
+- [ ] Moderate — Keep the existing asset audit from truncating later sections in PLAN.md.

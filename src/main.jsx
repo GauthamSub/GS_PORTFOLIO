@@ -10,12 +10,7 @@ import './index.css'
 
 import RootLayout from './components/RootLayout.jsx'
 import Home from './pages/Home.jsx'
-import ProjectPage from './pages/ProjectPage.jsx'
 import NotFound from './pages/NotFound.jsx'
-import DrawingLibrary from './pages/DrawingLibrary.jsx'
-import PrintSummary from './pages/PrintSummary.jsx'
-import WorkshopIndex from './pages/WorkshopIndex.jsx'
-import AirMotorPage from './pages/AirMotorPage.jsx'
 import { experiences } from './data/experiences.js'
 
 // Each project route shares the case study renderer and ProjectLayout shell.
@@ -23,17 +18,25 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
+    hydrateFallbackElement: (
+      <main className="grid min-h-svh place-items-center bg-obsidian px-6 text-ti-100">
+        <p role="status">Loading portfolio…</p>
+      </main>
+    ),
     children: [
       { index: true, element: <Home /> },
       ...experiences.map((project) => ({
         path: `project/${project.slug}`,
-        element: <ProjectPage project={project} />,
+        lazy: async () => {
+          const { default: ProjectPage } = await import('./pages/ProjectPage.jsx')
+          return { element: <ProjectPage project={project} /> }
+        },
       })),
-      { path: 'misc', element: <WorkshopIndex /> },
+      { path: 'misc', lazy: { Component: async () => (await import('./pages/WorkshopIndex.jsx')).default } },
       // Workshop subpage: explicit route, not an `experiences` entry (that array drives the gear teeth).
-      { path: 'workshop/air-motor', element: <AirMotorPage /> },
-      { path: 'drawings', element: <DrawingLibrary /> },
-      { path: 'print', element: <PrintSummary /> },
+      { path: 'workshop/air-motor', lazy: { Component: async () => (await import('./pages/AirMotorPage.jsx')).default } },
+      { path: 'drawings', lazy: { Component: async () => (await import('./pages/DrawingLibrary.jsx')).default } },
+      { path: 'print', lazy: { Component: async () => (await import('./pages/PrintSummary.jsx')).default } },
       { path: 'summary', element: <Navigate to="/print" replace /> },
       { path: '*', element: <NotFound /> },
     ],
