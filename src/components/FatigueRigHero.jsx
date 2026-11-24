@@ -146,8 +146,8 @@ export default function FatigueRigHero() {
         key={run}
         ref={svgRef}
         viewBox="-390 -360 780 720"
-        role="img"
-        aria-label="Rotating beam fatigue rig: two collets clamp an hourglass specimen that spins under a bending load, with a sine trace of the stress cycle"
+        role="group"
+        aria-label="Rotating beam fatigue rig with a shaft angle control"
         className="block w-full select-none"
       >
         <defs>
@@ -197,7 +197,7 @@ export default function FatigueRigHero() {
           aria-label="Shaft angle. Drag the ring or use the arrow keys."
           aria-valuemin={0}
           aria-valuemax={359}
-          aria-valuenow={angle ?? undefined}
+          aria-valuenow={angle ?? 0}
           aria-valuetext={manual ? `${angle} degrees` : 'Rotating automatically'}
           className="rig-ring cursor-grab outline-none active:cursor-grabbing"
           {...ring}
