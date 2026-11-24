@@ -125,7 +125,7 @@ export default function ProjectLayout({ project, contribution, status, result, t
             >
               <img
                 src={asset(thumbnail(project.logo))}
-                alt={`${project.label} logo`}
+                alt={project.logoAlt || `${project.label} logo`}
                 style={project.feather ? featherMask : undefined}
                 className="max-h-full max-w-[11rem] object-contain"
               />

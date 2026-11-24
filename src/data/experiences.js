@@ -57,8 +57,9 @@ export const experiences = [
     domain: "Automotive",
     summary:
       'Incoming co-op on the high pressure die casting line at Honda’s Transmission Manufacturing Plant in Russells Point, Ohio.',
-    logo: '/assets/Honda Logo.png',
-    logoSize: [966, 916],
+    // https://hondanews.com/en-US/honda-automobiles/releases/release-037be8ff6b3f99e0bc37a5613401dd58/photos/0
+    logo: '/assets/experience-logos/honda-autos.jpg',
+    logoSize: [928, 587],
     plate: '#FFFFFF',
     specRole: "Incoming Co-op",
     metric: 'Placement confirmed · work starts January 2027',
@@ -95,9 +96,11 @@ export const experiences = [
     domain: 'Aerospace, planetary rover',
     summary:
       'Rover concept for exploring Martian caves. Modeled the rocker-bogie suspension, chassis, solar power system, and LiDAR mount in Siemens NX on a 15-person team.',
-    logo: '/assets/NASA logo.png',
-    logoSize: [352, 325],
-    plate: '#040404',
+    // https://news.asu.edu/20230810-nasa-and-arizona-state-universityled-lspace-academy-selected-iaf-excellence-3g-diversity
+    logo: '/assets/experience-logos/lspace.png',
+    logoAlt: 'L’SPACE Program logo',
+    logoSize: [1599, 907],
+    plate: '#FFFFFF',
     metric: '15-person team · rocker-bogie cave rover concept',
     preview: ['/assets/Shovel Arm NX.png', 'Siemens NX sampling-arm engineering drawing', true],
     tool: 'Siemens NX',
