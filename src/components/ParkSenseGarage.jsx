@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
 import { control, slider } from '../lib/controls.js'
 import useDemoSlider, { through } from '../lib/useDemoSlider.js'
@@ -6,9 +6,8 @@ import { DemoControls, TrackMarks } from './DemoSliderParts.jsx'
 import { ZONES, zoneOf } from '../lib/parksenseZones.js'
 import { CAR_LEN, parkingCarFaces } from '../lib/parkingCar.js'
 
-// ParkSense in a conceptual garage, drawn as a 3D-projected SVG: perspective
-// camera, painter's sort, back-face culling and near-plane clipping. No 3D
-// library; this file is loaded lazily from the ParkSense page only.
+// The perspective-projected SVG bay and the car mesh share one camera.
+// The garage and its optional WebGL renderer load only on the ParkSense page.
 //
 // World units are centimetres. x runs from the front wall (x = 0) back along
 // the bay, y across it, z up. The car parks forward, nose first: its front
@@ -23,6 +22,7 @@ const W = 640
 const H = 400
 const FOCAL = 560
 const NEAR = 8
+const ParkSenseCarModel = lazy(() => import('./ParkSenseCarModel.jsx'))
 
 /* -------------------------------------------------------------- vectors */
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -40,7 +40,7 @@ const ORDER = ['clear', 'blue', 'green', 'red']
 
 /* -------------------------------------------------------------- camera */
 const PRESETS = {
-  default: () => ({ target: [255, 0, 60], yaw: -0.85, pitch: 0.42, dist: 960 }),
+  default: () => ({ target: [280, 0, 57], yaw: -1.82, pitch: 0.36, dist: 805 }),
   driver: (d) => fromPos([d + 150, -30, 152], [0, 0, 124]),
   overhead: () => ({ target: [308, 0, 0], yaw: 0, pitch: 1.38, dist: 1120 }),
   // The sensor's eye: from behind the wall, which culls away (cutaway view)
@@ -94,7 +94,7 @@ function armFaces(angle) {
   ]
 }
 
-function sceneFaces(d, zone) {
+function sceneFaces(d, zone, detailedCar) {
   const z = ZONES[zone]
   const faces = []
   // Floor, bay lines, shadow (layer 0); wall and what is mounted on it (layer 1)
@@ -105,7 +105,14 @@ function sceneFaces(d, zone) {
   ] })
   ;[-112, 112].forEach((y) => faces.push({ pts: [[24, y - 3, 0.2], [600, y - 3, 0.2], [600, y + 3, 0.2], [24, y + 3, 0.2]], fill: '#C8D2DA', layer: 0 }))
   faces.push({ pts: [[24, -112, 0.2], [24, 112, 0.2], [30, 112, 0.2], [30, -112, 0.2]], fill: '#C8D2DA', layer: 0 })
-  faces.push({ pts: [[d - 6, -96, 0.4], [d + CAR_LEN + 8, -96, 0.4], [d + CAR_LEN + 8, 96, 0.4], [d - 6, 96, 0.4]], fill: '#000000', opacity: 0.45, layer: 0 })
+  for (const [length, width, opacity] of [[236, 102, 0.20], [222, 91, 0.27]]) {
+    const pts = Array.from({ length: 32 }, (_, i) => {
+      const a = i * Math.PI / 16
+      const rounded = (x) => Math.sign(x) * Math.sqrt(Math.abs(x))
+      return [d + CAR_LEN / 2 + length * rounded(Math.cos(a)), width * rounded(Math.sin(a)), 0.4]
+    })
+    faces.push({ pts, fill: '#01040a', opacity, layer: 0 })
+  }
   // Painted floor arrow at the bay entrance, pointing at the wall: park nose in
   faces.push({ pts: [[520, -22, 0.3], [575, -22, 0.3], [575, -40, 0.3], [620, 0, 0.3], [575, 40, 0.3], [575, 22, 0.3], [520, 22, 0.3]].map(([x, y, zz]) => [1140 - x, y, zz]), fill: '#C8D2DA', opacity: 0.55, layer: 0 })
   // Headlight pools on the floor between the bumper and the wall
@@ -128,7 +135,7 @@ function sceneFaces(d, zone) {
   }
   faces.push({ pts: [[1, 27, 128], [1, 35, 128], [1, 35, 136], [1, 27, 136]], n: [1, 0, 0], fill: z.rgb ?? '#2A3846', stroke: '#9FB4C3', glow: Boolean(z.rgb), tag: 'matrix', layer: 1 })
   // Objects, depth-sorted
-  faces.push(...parkingCarFaces(d))
+  if (!detailedCar) faces.push(...parkingCarFaces(d))
   faces.push(...armFaces(z.angle))
   return faces
 }
@@ -220,7 +227,8 @@ function UltrasonicPulse({ cam, distance, running, echoLost }) {
 }
 
 function Scene({ cam, d, zone, pulseActive, echoLost, highlight }) {
-  const faces = useMemo(() => sceneFaces(d, zone), [d, zone])
+  const [detailedCar, setDetailedCar] = useState(false)
+  const faces = useMemo(() => sceneFaces(d, zone, detailedCar), [d, zone, detailedCar])
   const order = useMemo(() => {
     const visible = faces.filter((face) => !face.n || dot(face.n, sub(cam.pos, face.pts[0])) > 0)
     const depth = (face) => face.pts.reduce((s, p) => s + dot(sub(p, cam.pos), cam.f), 0) / face.pts.length
@@ -244,10 +252,16 @@ function Scene({ cam, d, zone, pulseActive, echoLost, highlight }) {
   const shortProjection = s0 && s1 && Math.abs(s0[0] - s1[0]) < 32
   const tick = (x) => [screenPoint(cam, [x, 0, 45]), screenPoint(cam, [x, 0, 65])]
   const lit = (tag) => highlight?.includes(tag)
+  // At the sensor cutaway, the barrier sits in front of the bumper.
+  const armInFront = detailedCar && cam.pos[0] < 4
 
   return (
     <>
-      {order.map((face, i) => drawFace(cam, face, i, highlight))}
+      {(armInFront ? order.filter((face) => face.layer < 2) : order).map((face, i) => drawFace(cam, face, i, highlight))}
+      <Suspense fallback={null}>
+        <ParkSenseCarModel cam={cam} distance={d} width={W} height={H} focal={FOCAL} near={NEAR} ready={detailedCar} onReady={setDetailedCar} />
+      </Suspense>
+      {armInFront && order.filter((face) => face.layer === 2).map((face, i) => drawFace(cam, face, `arm-${i}`, highlight))}
       <UltrasonicPulse cam={cam} distance={d} running={pulseActive} echoLost={echoLost} />
       {s0 && s1 && (
         <g data-dimension>
@@ -260,9 +274,13 @@ function Scene({ cam, d, zone, pulseActive, echoLost, highlight }) {
           )}
         </g>
       )}
-      <Label cam={cam} at={[0, 0, 23]} text="HC-SR04" lit={lit('sensor')} />
-      <Label cam={cam} at={[0, 0, 170]} text="MAX7219 · RGB" lit={lit('matrix')} />
-      <Label cam={cam} at={[4, -120, 168]} text="SG90 ARM" lit={lit('arm')} />
+      {cam.f[2] > -0.9 && (
+        <>
+          <Label cam={cam} at={[0, 0, 23]} text="HC-SR04" lit={lit('sensor')} />
+          <Label cam={cam} at={[0, 0, 170]} text="MAX7219 · RGB" lit={lit('matrix')} />
+          <Label cam={cam} at={[4, -120, 168]} text="SG90 ARM" lit={lit('arm')} />
+        </>
+      )}
     </>
   )
 }
@@ -655,6 +673,9 @@ export default function ParkSenseGarage() {
 
       <p className="mt-4 border-t border-white/10 pt-3 text-sm leading-relaxed text-ti-300">
         Thresholds used on this page: CLEAR &gt; 120 cm · CAUTION 70–120 cm · WARNING 20–70 cm (arm 45°) · STOP &lt; 20 cm (arm 90°). Matrix icons from the prototype sketch. Garage geometry is illustrative; no live hardware connection.
+      </p>
+      <p className="mt-2 text-xs text-ti-400">
+        <a href="https://vinish.dev/free-3d-models/realistic-cars#rear-engine-sports-coupe" className="underline underline-offset-2">Rear-Engine Sports Coupe by vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2">CC BY 4.0</a>. Recolored and rescaled for the simulator.
       </p>
     </div>
   )
