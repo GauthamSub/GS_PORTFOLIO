@@ -22,3 +22,7 @@ STATUS: IN PROGRESS
 - [x] High — Align accessible names with the visible gear and skill labels.
 - [x] Moderate — Render exactly one document title on direct loads and client navigation.
 - [x] Moderate — Let ParkSense keypad and echo updates expire without an animation loop under reduced motion.
+
+### Pass 3
+
+- [x] Moderate — Make the Air Motor’s scrollable manufacturing table reachable by keyboard on phones.

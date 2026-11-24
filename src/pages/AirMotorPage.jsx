@@ -28,7 +28,12 @@ function Traveler() {
           )
         })}
       </ol>
-      <div className="overflow-x-auto">
+      <div
+        role="region"
+        aria-label="Manufacturing process table"
+        tabIndex={0}
+        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hud"
+      >
         <table className="w-full min-w-[34rem] border-collapse text-left text-[14px]">
           <caption className="sr-only">Each component: visible geometry and process notes</caption>
           <thead className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">
