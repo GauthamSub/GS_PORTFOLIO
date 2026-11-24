@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import ProjectLayout from '../components/ProjectLayout.jsx'
 import { asset } from '../data/experiences.js'
@@ -55,6 +55,7 @@ function DrawingCard({ item, order }) {
 }
 
 export default function DrawingLibrary() {
+  const searchRef = useRef(null)
   const [filter, setFilter] = useState('All')
   const [query, setQuery] = useState('')
   const visible = drawings.filter((item) => (filter === 'All' || (filter === 'Assemblies' ? item.assembly : item.tool === (filter === 'CAD / NX' ? 'Siemens NX' : filter))) && `${item.title} ${item.tool} ${item.caption} ${item.context} ${item.material} ${item.project}`.toLowerCase().includes(query.trim().toLowerCase()))
@@ -63,12 +64,13 @@ export default function DrawingLibrary() {
   const reset = () => {
     setQuery('')
     setFilter('All')
+    searchRef.current?.focus()
   }
   const lockSet = lockOrder.map((title) => visible.find((item) => item.title === title)).filter(Boolean)
   const controls = (
     <section aria-label="Drawing search and filters">
       <label htmlFor="drawing-search" className="block text-sm text-ti-300">Search drawings and captions</label>
-      <input id="drawing-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try sampling, deadbolt, enclosure…" className="mt-3 min-h-12 w-full border border-white/20 bg-obsidian px-4 text-readout focus:border-hud focus:outline-2 focus:outline-hud" />
+      <input id="drawing-search" ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try sampling, deadbolt, enclosure…" className="mt-3 min-h-12 w-full border border-white/20 bg-obsidian px-4 text-readout focus:border-hud focus:outline-2 focus:outline-hud" />
       <div role="group" aria-label="Filter drawings" className="mt-4 flex flex-wrap gap-2">
         {filters.map((name) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)} className={control(filter === name)}>{name}</button>)}
       </div>

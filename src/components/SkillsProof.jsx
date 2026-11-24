@@ -73,6 +73,7 @@ export default function SkillsProof() {
   const mapRef = useRef(null)
   const gridRef = useRef(null)
   const railRef = useRef(null)
+  const viewRef = useRef(null)
   const nodes = useRef({})
 
   // A pinned selection is never replaced by hover, so the pointer can travel to its links.
@@ -88,6 +89,14 @@ export default function SkillsProof() {
     setEvidenceId(null)
     setHover(null)
     setSelection((current) => (same(current, next) ? null : next))
+  }
+  const clearSelection = () => {
+    const trigger = selection && mode === 'map' &&
+      !(selection.kind === 'project' && projectById[selection.id]?.reveal)
+      ? nodes.current[`${selection.kind}:${selection.id}`]
+      : null
+    select(selection)
+    ;(trigger ?? viewRef.current)?.focus()
   }
   const nodeProps = (kind, id) => ({
     ref: (el) => { nodes.current[`${kind}:${id}`] = el },
@@ -112,7 +121,7 @@ export default function SkillsProof() {
         </div>
         <div role="group" aria-label="View" className="inline-flex rounded-md bg-white/[0.04] p-1 text-sm">
           {[['map', 'Connection Map'], ['ledger', 'Evidence Ledger']].map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}
+            <button key={id} ref={mode === id ? viewRef : null} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}
               className={`min-h-[44px] rounded px-4 transition-colors focus-visible:outline-hud ${mode === id ? 'bg-white/[0.07] text-white shadow-[inset_0_-2px_0_#00E5FF]' : 'text-ti-300 hover:text-white'}`}>
               {label}
             </button>
@@ -185,11 +194,11 @@ export default function SkillsProof() {
 
           <div className="order-2 min-w-0 lg:order-none lg:col-span-3 lg:row-start-2">
             <EvidencePanel focus={focus} previewing={previewing} items={items} active={active} selection={selection}
-              onPick={setEvidenceId} onClear={() => select(selection)} />
+              onPick={setEvidenceId} onClear={clearSelection} />
           </div>
         </div>
       ) : (
-        <Ledger selection={selection} onClear={() => select(selection)} />
+        <Ledger selection={selection} onClear={clearSelection} />
       )}
     </section>
   )
