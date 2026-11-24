@@ -140,10 +140,11 @@ export default function SnInspector() {
   const toggle = (id) => {
     const next = { ...show, [id]: !show[id] }
     setShow(next)
-    if (!test || visibleIn(next)(test)) return
-    const nearest = TESTS.filter(visibleIn(next)).sort(
+    if (test && visibleIn(next)(test)) return
+    const candidates = TESTS.filter(visibleIn(next))
+    const nearest = test ? candidates.sort(
       (a, b) => Math.abs(Math.log10(a.cycles / test.cycles)) - Math.abs(Math.log10(b.cycles / test.cycles)),
-    )[0]
+    )[0] : candidates[0]
     setSel(nearest ? nearest.id : null)
   }
   // Point hit areas: at least 44 px across on any screen.
@@ -319,7 +320,7 @@ export default function SnInspector() {
             </p>
           </>
         ) : (
-          <p className="text-ti-300 sm:col-span-2">No test selected: failures and runouts are both hidden.</p>
+          <p className="text-ti-300 sm:col-span-2">Turn on Failures or Runouts to inspect a test.</p>
         )}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-ti-300">
