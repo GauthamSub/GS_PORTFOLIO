@@ -156,7 +156,7 @@ export default function SkillsProof() {
                     const dim = litTools && !related
                     return (
                       <li key={t.id} className="min-w-0">
-                        <button {...nodeProps('tool', t.id)} aria-label={t.note ? `${t.label}, ${notes[t.note].badge.toLowerCase()}` : t.label}
+                        <button {...nodeProps('tool', t.id)} aria-description={t.note ? notes[t.note].badge : undefined}
                           className="group flex h-full w-full flex-col items-center gap-2 rounded-md px-1 pb-2 pt-3 text-center transition-colors hover:bg-white/[0.04] focus-visible:outline-hud">
                           <ToolMark id={t.id} size={40} className={`transition duration-300 ${dim ? 'opacity-60 saturate-50' : ''}`} />
                           <span className={`text-[13px] leading-snug transition-colors lg:text-sm ${on ? 'text-hud' : related ? 'text-white' : dim ? 'text-ti-300' : 'text-ti-100'}`}>{t.label}</span>

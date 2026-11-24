@@ -117,7 +117,7 @@ function Tooth({ item, i, isActive, isCurrent, onHover, linkRef, children }) {
     <g transform={`rotate(${angle.toFixed(3)})`}>
       <Link
         to={item.path}
-        aria-label={`${item.label}: ${item.role}`}
+        aria-description={item.role}
         ref={linkRef}
         tabIndex={isCurrent ? 0 : -1}
         data-tooth={item.slug}
@@ -193,6 +193,7 @@ function Tooth({ item, i, isActive, isCurrent, onHover, linkRef, children }) {
           )}
           <text
             y={-229}
+            aria-hidden="true"
             transform={flip ? 'rotate(180 0 -229)' : undefined}
             textAnchor="middle"
             dominantBaseline="central"
