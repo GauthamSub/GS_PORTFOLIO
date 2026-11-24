@@ -14,4 +14,4 @@ STATUS: IN PROGRESS
 - [x] Moderate — Allow typing signed NASA arm target coordinates without rewriting an unfinished value.
 - [x] Moderate — Restore a valid GearLab test selection when a chart layer becomes visible again.
 - [x] Moderate — Return keyboard focus to the relevant control after clearing Skills or Drawing Library state.
-- [ ] Moderate — Keep the existing asset audit from truncating later sections in PLAN.md.
+- [x] Moderate — Keep the existing asset audit from truncating later sections in PLAN.md.

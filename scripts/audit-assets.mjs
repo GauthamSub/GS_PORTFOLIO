@@ -13,6 +13,12 @@ const unlinked = (await files('public/assets')).filter(path => !source.includes(
 const header = '\n\n## Unlinked asset publication review — 2026-11-16\n'
 const report = `${header}\nConservative source-reference audit of src/ and route share metadata. Filename references include directory concatenation. No files deleted or automatically linked. Review ownership and publication scope manually.\n\n${unlinked.length} files without a publication reference:\n\n${unlinked.map(path => `- \`/${path.replace(/^public\//, '')}\``).join('\n')}\n`
 const plan = await readFile('PLAN.md')
-const marker = plan.indexOf(Buffer.from(header))
-await writeFile('PLAN.md', Buffer.concat([marker < 0 ? plan : plan.subarray(0, marker), Buffer.from(report)]))
+// Find section boundaries using byte offsets so unrelated text is preserved
+// exactly, including files with mixed line endings.
+const bytes = plan.toString('latin1')
+const heading = /^## Unlinked asset publication review[^\r\n]*/m.exec(bytes)
+const nextHeading = heading && /^## /m.exec(bytes.slice(heading.index + heading[0].length))
+const end = nextHeading ? heading.index + heading[0].length + nextHeading.index : plan.length
+const start = heading?.index ?? plan.length
+await writeFile('PLAN.md', Buffer.concat([plan.subarray(0, start), Buffer.from(heading ? report.trimStart() + '\n' : report), plan.subarray(end)]))
 console.log(`${unlinked.length} unlinked assets recorded in PLAN.md; no assets changed.`)
