@@ -164,7 +164,6 @@ export default function Home() {
 
   return (
     <main className="relative overflow-x-clip">
-      <title>Gautham Subramanian — Mechanical Engineering</title>
 
       {/* Regular HUD: introduction and specimen occupy separate columns. */}
       <motion.section

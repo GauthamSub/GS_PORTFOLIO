@@ -103,7 +103,6 @@ export default function ProjectLayout({ project, contribution, status, result, t
 
   return (
     <main className="reading-surface mx-auto min-h-svh max-w-5xl px-6 pb-24 pt-24 text-readout md:px-10 lg:pt-28">
-      <title>{`${project.title || project.label} - Gautham Subramanian`}</title>
 
       <Link to={back.to} className="group inline-flex min-h-11 items-center gap-2 text-sm text-ti-300 transition-colors hover:text-hud">
         <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">←</span>

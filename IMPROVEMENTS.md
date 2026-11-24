@@ -20,5 +20,5 @@ STATUS: IN PROGRESS
 
 - [x] High — Expose the homepage rig’s jog wheel to assistive technology.
 - [x] High — Align accessible names with the visible gear and skill labels.
-- [ ] Moderate — Render exactly one document title on direct loads and client navigation.
+- [x] Moderate — Render exactly one document title on direct loads and client navigation.
 - [ ] Moderate — Let ParkSense keypad and echo updates expire without an animation loop under reduced motion.
