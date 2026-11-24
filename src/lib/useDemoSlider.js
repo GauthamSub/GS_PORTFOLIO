@@ -11,7 +11,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 // The demo starts once per mount and never restarts on its own; Replay runs it
 // once more. Leaving the viewport or hiding the tab freezes it in place (the
 // status reads Paused) and it carries on when the section is back. Under
-// prefers-reduced-motion it never starts: the slider keeps its initial value.
+// prefers-reduced-motion the slider stays still, even if the preference changes
+// during a demonstration. Re-enabling motion lets the visitor replay it.
 
 const VIEW_SHARE = 0.6 // of the section, or of the viewport for tall sections
 const MAX_STEP_MS = 50 // a long frame gap (tab switch, jank) never skips ahead
@@ -35,10 +36,10 @@ export function through(points) {
   }
 }
 
-const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 export default function useDemoSlider({ ref, initial, path, duration, delay = 900, round = Math.round }) {
-  const [reduce] = useState(prefersReduced)
+  const [reduce, setReduce] = useState(() => window.matchMedia(REDUCED_MOTION_QUERY).matches)
   const [value, setValue] = useState(initial)
   const [phase, setPhase] = useState('idle') // idle | demonstrating | paused | manual
   const [visible, setVisible] = useState(false)
@@ -54,6 +55,19 @@ export default function useDemoSlider({ ref, initial, path, duration, delay = 90
     phaseRef.current = next
     setPhase(next)
   }, [])
+
+  useEffect(() => {
+    const media = window.matchMedia(REDUCED_MOTION_QUERY)
+    const update = () => {
+      setReduce(media.matches)
+      if (media.matches && ['demonstrating', 'paused'].includes(phaseRef.current)) {
+        go('idle')
+      }
+    }
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [go])
 
   // "Visible" = most of the section on screen and the tab in front.
   useEffect(() => {
@@ -82,6 +96,7 @@ export default function useDemoSlider({ ref, initial, path, duration, delay = 90
   useEffect(() => {
     if (reduce || ran || !visible || phase !== 'idle') return undefined
     const timer = setTimeout(() => {
+      if (phaseRef.current !== 'idle' || window.matchMedia(REDUCED_MOTION_QUERY).matches) return
       progress.current = 0
       setRan(true)
       go('demonstrating')
@@ -90,7 +105,7 @@ export default function useDemoSlider({ ref, initial, path, duration, delay = 90
   }, [reduce, ran, visible, phase, delay, go])
 
   // Frame-rate independent sweep: progress advances by real elapsed time.
-  const running = phase === 'demonstrating' && visible
+  const running = phase === 'demonstrating' && visible && !reduce
   useEffect(() => {
     if (!running) return undefined
     let frame
