@@ -36,8 +36,8 @@ function BridgeIcon({ kind, label, progress, forward, direction, still, index })
   </li>
 }
 
-// Matching clipped copies share one wipe value; palette alone changes from
-// graphite/amber to cyan/white behind the plane. Reduced motion holds a pose.
+// Matching clipped copies share one wipe value. Model colors change from
+// graphite to cyan behind the plane. Reduced motion holds a pose.
 export default function ScrollBridge({ progress, tone }) {
   const still = useReducedMotion()
   const composedProgress = useTransform(progress, value => still ? 1 : value)
@@ -51,9 +51,6 @@ export default function ScrollBridge({ progress, tone }) {
   })
   const isDark = value => tone ? tone === '#00E5FF' : value >= 0.5
   const color = useTransform(progress, value => tone || (isDark(value) ? '#00E5FF' : '#14171C'))
-  const core = useTransform(progress, value => isDark(value) ? '#F0FFFF' : '#FFF5D6')
-  const mid = useTransform(progress, value => isDark(value) ? '#67E8F9' : '#F4BF63')
-  const edge = useTransform(progress, value => isDark(value) ? '#089EC0' : '#C98528')
   const modelLight = useTransform(progress, value => isDark(value) ? '#416479' : '#F7FAFC')
   const modelMid = useTransform(progress, value => isDark(value) ? '#172D3C' : '#AEBFCC')
   const modelDark = useTransform(progress, value => isDark(value) ? '#0A1422' : '#657888')
@@ -62,9 +59,6 @@ export default function ScrollBridge({ progress, tone }) {
     data-tone={tone || 'adaptive'}
     style={{
       color,
-      '--plume-core': core,
-      '--plume-mid': mid,
-      '--plume-edge': edge,
       '--model-light': modelLight,
       '--model-mid': modelMid,
       '--model-dark': modelDark,

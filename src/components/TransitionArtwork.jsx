@@ -1,6 +1,5 @@
 import { createElement, useId, useLayoutEffect, useRef } from 'react'
 import { useTransform } from 'framer-motion'
-import { asset } from '../data/experiences.js'
 
 const clamp = value => Math.max(0, Math.min(1, Number(value)))
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }
@@ -24,35 +23,33 @@ function ScrollTransform({ as = 'g', value, opacity, ...props }) {
   return createElement(as, { ...props, ref, transform: value.get(), opacity: opacity?.get() })
 }
 
-// Twelve transparent renders from the same coupe mesh as ParkSense. One
-// clipped frame shows at a time, so the wheels can roll without loading 3D.
-const COUPE_HEIGHT = 49
-const COUPE_FRAMES = 12
+function JetGradient({ id, x2 = 0, y2 = 0 }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2={x2} y2={y2} gradientUnits="userSpaceOnUse">
+      <stop stopColor="#ff7056" />
+      <stop offset=".32" stopColor="#ff293f" />
+      <stop offset=".74" stopColor="#ec123f" />
+      <stop offset="1" stopColor="#bf0039" stopOpacity="0" />
+    </linearGradient>
+  )
+}
 
 function Coupe({ progress, fire, still, id }) {
   const flame = useTransform(fire, value => {
     const power = still ? .8 : clamp(value)
     return `scale(${.40 + power * .60} ${.72 + power * .28})`
   })
-  const turn = useTransform(progress, value => {
-    const frame = still ? 0 : Math.floor(clamp(value) * COUPE_FRAMES * 6) % COUPE_FRAMES
-    return `translate(0 ${-frame * COUPE_HEIGHT})`
-  })
+  const turn = useTransform(progress, value => `rotate(${still ? 24 : clamp(value) * 432})`)
   const visible = useTransform(fire, value => still ? .95 : Math.sqrt(clamp(value)))
   return <>
     <defs>
-      <linearGradient id={`${id}-jet`} x1="0" y1="0" x2="-34" y2="0" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#ff7056" />
-        <stop offset=".32" stopColor="#ff293f" />
-        <stop offset=".74" stopColor="#ec123f" />
-        <stop offset="1" stopColor="#bf0039" stopOpacity="0" />
+      <JetGradient id={`${id}-jet`} x2={-34} />
+      <linearGradient id={`${id}-body`} x1="0" y1="55" x2="0" y2="102" gradientUnits="userSpaceOnUse">
+        <stop stopColor="var(--model-light)" />
+        <stop offset=".55" stopColor="var(--model-mid)" />
+        <stop offset="1" stopColor="var(--model-dark)" />
       </linearGradient>
-      <radialGradient id={`${id}-shadow`}>
-        <stop stopColor="#020617" stopOpacity=".38" />
-        <stop offset="1" stopColor="#020617" stopOpacity="0" />
-      </radialGradient>
     </defs>
-    <ellipse cx="103" cy="103" rx="73" ry="6" fill={`url(#${id}-shadow)`} stroke="none" />
     <g transform="translate(37 90)">
       <ScrollTransform value={flame} opacity={visible} data-plume="automotive" stroke="none">
         <path d="M1 -2.6C-11 -7 -20 -3 -34 -4C-23 -1 -26 1 -35 4C-22 2 -14 7 1 3.2Z" fill={`url(#${id}-jet)`} />
@@ -60,9 +57,28 @@ function Coupe({ progress, fire, still, id }) {
         <path d="M-22 -1L-27 -1.6L-30 0L-26 1Z" fill="#ff4254" fillOpacity=".86" />
       </ScrollTransform>
     </g>
-    <svg x="32" y="55" width="144" height={COUPE_HEIGHT} overflow="hidden">
-      <ScrollTransform as="image" value={turn} data-wheel-frames href={asset('/assets/automotive-coupe.webp')} width="144" height={COUPE_HEIGHT * COUPE_FRAMES} />
-    </svg>
+    <g {...line} strokeLinejoin="round" strokeLinecap="round" data-coupe-profile>
+      {/* Trace the rendered coupe's fastback roof, rear haunch and low nose. */}
+      <path
+        d="M34 76Q34 71 40 69L59 65C74 61 84 55 96 55C107 55 118 61 128 65C137 66 151 68 161 72Q169 76 173 82Q176 86 173 92L161 96C161 86 156 80 148 80C140 80 135 87 137 97L84 101C86 90 81 82 72 82C63 82 57 89 59 100L45 98Q34 95 33 90Z"
+        fill={`url(#${id}-body)`}
+      />
+      <path d="M61 70C75 64 85 58 96 58C106 58 115 62 124 68C110 69 87 72 68 73Q62 73 61 70Z" fill="var(--model-dark)" />
+      <path d="M87 61L91 71M114 64L110 70M124 68L129 71L126 73L119 72Z" {...edge} />
+      <path d="M36 84C46 86 51 84 58 80C70 75 84 75 99 74C120 73 135 72 145 74Q157 74 168 80M91 75L90 93L120 91L129 74M99 78L107 77M84 97L136 94" {...edge} />
+      <path d="M35 77Q45 82 55 80M157 74Q167 78 170 83Q163 82 159 79Z" strokeWidth="1.1" fill="var(--model-light)" />
+      <path d="M34 89L40 91M164 90L171 87" {...edge} />
+      {[[72, 93], [148, 91]].map(([x, y]) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <circle r="10.5" fill="var(--model-dark)" />
+          <circle r="7.4" fill="var(--model-mid)" strokeWidth=".8" />
+          <ScrollTransform value={turn} data-wheel-spokes>
+            <path d="M0 -7V7M-6.06 -3.5L6.06 3.5M-6.06 3.5L6.06 -3.5" strokeWidth=".8" vectorEffect="non-scaling-stroke" />
+          </ScrollTransform>
+          <circle r="1.7" fill="var(--model-light)" strokeWidth=".6" />
+        </g>
+      ))}
+    </g>
   </>
 }
 
@@ -72,14 +88,10 @@ function Rocket({ progress, fire, still, id }) {
     const ripple = still ? 0 : Math.sin(p * 38 + 1.4) * .028 * f
     return `scale(${(.65 + f * .35 - ripple).toFixed(4)} ${(.22 + f * .78 + ripple).toFixed(4)})`
   })
-  const visible = useTransform(fire, value => still ? .9 : clamp(value))
+  const visible = useTransform(fire, value => still ? .95 : Math.sqrt(clamp(value)))
   return <>
     <defs>
-      <linearGradient id={`${id}-jet`} x1="0" y1="0" x2="0" y2="55" gradientUnits="userSpaceOnUse">
-        <stop stopColor="var(--plume-core, #fff3d6)" />
-        <stop offset=".38" stopColor="var(--plume-mid, #e9b654)" />
-        <stop offset="1" stopColor="var(--plume-edge, #b7791f)" stopOpacity="0" />
-      </linearGradient>
+      <JetGradient id={`${id}-jet`} y2={55} />
       <linearGradient id={`${id}-body`} x1="73" x2="107" y1="0" y2="0" gradientUnits="userSpaceOnUse">
         <stop stopColor="var(--model-mid)" />
         <stop offset=".36" stopColor="var(--model-light)" />
@@ -89,8 +101,8 @@ function Rocket({ progress, fire, still, id }) {
     <g transform="translate(90 88)">
       <ScrollTransform value={flame} opacity={visible} data-plume="aerospace" stroke="none">
         <path d="M-9 0C-15 12 -8 21 -10 30Q-11 40 0 56Q11 40 10 30C8 21 15 12 9 0Z" fill={`url(#${id}-jet)`} />
-        <path d="M-6 0Q-8 9 -3 17L0 30L3 17Q8 9 6 0Z" fill="var(--plume-mid)" fillOpacity=".7" />
-        <path d="M-5 1Q-6 6 0 13Q6 6 5 1ZM-3 15L0 12L3 15L0 22Z" fill="var(--plume-core)" />
+        <path d="M-6 0Q-8 9 -3 17L0 30L3 17Q8 9 6 0Z" fill="#ff4254" fillOpacity=".7" />
+        <path d="M-5 1Q-6 6 0 13Q6 6 5 1ZM-3 15L0 12L3 15L0 22Z" fill="#ff9c87" />
       </ScrollTransform>
     </g>
     <g {...line} strokeLinecap="round" strokeLinejoin="round">
