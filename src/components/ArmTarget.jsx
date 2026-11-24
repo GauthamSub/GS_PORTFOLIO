@@ -8,6 +8,8 @@ import { L1, L2 } from '../lib/samplingArm.js'
 // and the plane of motion. Unreachable targets are flagged; links never stretch.
 
 const S = 0.068 // svg units per mm
+const TARGET_LIMIT = 2400
+const HALF_VIEW = 176 // room for the target marker at either coordinate limit
 const MAX = L1 + L2
 const MIN = Math.abs(L1 - L2)
 const CYAN = '#00E5FF'
@@ -15,6 +17,7 @@ const INK = '#DCE7EE'
 const DIM = '#91A8B6'
 const RED = '#F87171'
 const deg = (a) => (a * 180) / Math.PI
+const clampTarget = (value) => Math.max(-TARGET_LIMIT, Math.min(TARGET_LIMIT, value))
 
 export function solve([x, y]) {
   const r = Math.hypot(x, y)
@@ -42,6 +45,7 @@ export function solve([x, y]) {
 
 export default function ArmTarget() {
   const [target, setTarget] = useState([1500, 400])
+  const [draft, setDraft] = useState(null)
   const [elbow, setElbow] = useState('up')
   const ids = { x: useId(), y: useId() }
   const svgRef = useRef(null)
@@ -54,18 +58,20 @@ export default function ArmTarget() {
 
   const fromPointer = (event) => {
     const box = svgRef.current.getBoundingClientRect()
-    const u = 300 / box.width // viewBox units per px
-    const x = ((event.clientX - box.left) * u - 150) / S
-    const y = -((event.clientY - box.top) * u - 150) / S
-    setTarget([Math.round(x / 10) * 10, Math.round(y / 10) * 10])
+    const u = (2 * HALF_VIEW) / box.width
+    const x = ((event.clientX - box.left) * u - HALF_VIEW) / S
+    const y = -((event.clientY - box.top) * u - HALF_VIEW) / S
+    setTarget([x, y].map(value => clampTarget(Math.round(value / 10) * 10)))
   }
-  const clamp = (v) => Math.max(-2400, Math.min(2400, Number(v) || 0))
+  const updateCoordinate = (axis, value) => {
+    setTarget(previous => axis === 'x' ? [value, previous[1]] : [previous[0], value])
+  }
 
   return (
     <div className="min-w-0" data-arm-target data-reachable={sol.reachable}>
       <svg
         ref={svgRef}
-        viewBox="-150 -150 300 300"
+        viewBox={`-${HALF_VIEW} -${HALF_VIEW} ${2 * HALF_VIEW} ${2 * HALF_VIEW}`}
         role="img"
         aria-label={`Target at ${target[0]}, ${target[1]} millimetres: ${sol.reachable ? 'reachable' : 'out of reach'}.`}
         className="mx-auto block w-full max-w-[22rem] cursor-crosshair touch-none select-none bg-obsidian"
@@ -75,7 +81,7 @@ export default function ArmTarget() {
         onPointerCancel={() => (dragging.current = false)}
       >
         <path fillRule="evenodd" d={`M${MAX * S} 0A${MAX * S} ${MAX * S} 0 1 0 ${-MAX * S} 0A${MAX * S} ${MAX * S} 0 1 0 ${MAX * S} 0ZM${MIN * S} 0A${MIN * S} ${MIN * S} 0 1 1 ${-MIN * S} 0A${MIN * S} ${MIN * S} 0 1 1 ${MIN * S} 0Z`} fill="rgb(0 229 255 / 0.06)" stroke={CYAN} strokeOpacity="0.4" strokeDasharray="4 3" />
-        <path d="M-148 0H148M0 -148V148" stroke={DIM} strokeOpacity="0.25" />
+        <path d="M-174 0H174M0 -174V174" stroke={DIM} strokeOpacity="0.25" />
         {other && <path d={`M0 0L${P(other.elbow)}L${P(other.tip)}`} fill="none" stroke={INK} strokeOpacity="0.35" strokeWidth="2.5" strokeDasharray="5 4" strokeLinecap="round" data-pose="other" />}
         <path d={`M0 0L${P(chosen.elbow)}L${P(chosen.tip)}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" data-pose="chosen" />
         <circle cx={chosen.elbow[0] * S} cy={-chosen.elbow[1] * S} r="4" fill="#0B111C" stroke={INK} strokeWidth="1.5" />
@@ -100,10 +106,24 @@ export default function ArmTarget() {
               id={ids[axis]}
               type="number"
               step="10"
-              min="-2400"
-              max="2400"
-              value={target[i]}
-              onChange={(e) => setTarget((t) => (i === 0 ? [clamp(e.target.value), t[1]] : [t[0], clamp(e.target.value)]))}
+              min={-TARGET_LIMIT}
+              max={TARGET_LIMIT}
+              value={draft?.axis === axis ? draft.text : target[i]}
+              onChange={(event) => {
+                const { value, valueAsNumber } = event.currentTarget
+                setDraft({ axis, text: value })
+                if (Number.isFinite(valueAsNumber) && Math.abs(valueAsNumber) <= TARGET_LIMIT) {
+                  updateCoordinate(axis, valueAsNumber)
+                }
+              }}
+              onBlur={(event) => {
+                const value = event.currentTarget.valueAsNumber
+                if (Number.isFinite(value)) updateCoordinate(axis, clampTarget(value))
+                setDraft(null)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur()
+              }}
               className="mt-1 block min-h-11 w-full border border-white/20 bg-obsidian px-3 text-[15px] tabular-nums text-white focus:border-hud focus:outline-2 focus:outline-hud md:min-h-9"
             />
           </label>
