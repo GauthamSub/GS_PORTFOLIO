@@ -3,12 +3,9 @@ import MediaGallery from './MediaGallery.jsx'
 import { asset } from '../data/experiences.js'
 import { control } from '../lib/controls.js'
 
-// One inspector for the enclosure and the bench electronics. Both photos are
-// upright 16:10 derivatives (scripts/prepare-echovision-landscape.py): rotated,
-// then padded, never cropped. Shape coordinates are pixels of those
-// derivatives: the original photo coordinates passed through the same rotation
-// and padding. Only features visible in a photo get a shape; hidden parts are
-// described in text with no position.
+// Both 16:10 derivatives are padded to preserve the full photo. Shape
+// coordinates use the displayed orientation, including the enclosure's half
+// turn. Only features visible in a photo get a shape.
 const VIEWS = [
   {
     id: 'enclosure',
@@ -16,6 +13,7 @@ const VIEWS = [
     src: '/assets/echovision/landscape/enclosure.webp',
     original: '/assets/echovision/enclosure.jpg',
     size: [1184, 740],
+    rotate180: true,
     alt: 'EchoVision printed enclosure: dark front band with the camera aperture, grey shell with speaker grille holes',
     caption: 'Printed enclosure, exterior only',
   },
@@ -35,7 +33,7 @@ const COMPONENTS = [
     id: 'camera',
     label: 'Camera',
     role: 'Frames the driver.',
-    enclosure: { shape: { circle: [390, 420, 30] }, tag: 'Camera lens', status: 'Visible', note: 'The lens shows through the aperture in the dark front band.' },
+    enclosure: { shape: { circle: [794, 320, 30] }, tag: 'Camera lens', status: 'Visible', note: 'The lens shows through the aperture in the dark front band.' },
     wiring: { status: 'Not in photo', note: 'The bench photo does not show a separate camera.' },
   },
   {
@@ -49,7 +47,7 @@ const COMPONENTS = [
     id: 'speaker',
     label: 'Speaker',
     role: 'Sounds the alert.',
-    enclosure: { shape: { ellipse: [833, 257, 78, 104] }, tag: 'Speaker grille', status: 'Grille visible', note: 'The grille holes are the speaker outlet; the speaker itself is hidden by the shell.' },
+    enclosure: { shape: { ellipse: [351, 483, 78, 104] }, tag: 'Speaker grille', status: 'Grille visible', note: 'The grille holes are the speaker outlet; the speaker itself is hidden by the shell.' },
     wiring: { shape: { rect: [15, 439, 174, 105] }, tag: 'Speaker', status: 'Visible', note: 'The alert speaker, on two leads.' },
   },
   {
@@ -114,7 +112,7 @@ function Frame({ view, current, visited, annotate, onSelect }) {
     <figure className="min-w-0" data-echo-frame={view.id}>
       {/* 16:10 box with the 16:10 derivative: image, shapes and labels share one coordinate system */}
       <div className="relative aspect-[16/10] overflow-hidden bg-obsidian">
-        <img src={asset(view.src)} alt={view.alt} width={w} height={h} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
+        <img src={asset(view.src)} alt={view.alt} width={w} height={h} loading="lazy" className={`absolute inset-0 h-full w-full object-contain ${view.rotate180 ? 'rotate-180' : ''}`} />
         {annotate && (
           <>
             <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true" className="absolute inset-0 h-full w-full">
