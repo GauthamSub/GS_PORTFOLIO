@@ -14,8 +14,8 @@
 //   tool:   the primary tool for that work
 //   metricLabel: row label for `metric`. Defaults to "Result"; set "Status" when
 //                the line reports a state, not a measured or delivered result.
-//   preview: [src, alt, light?] artifact thumbnail. Omit when no artifact image
-//            exists; the card then shows the logo and says so.
+//   preview: [src, alt, rotation?] hover-card thumbnail for a project without
+//            a logo. Rotation is a CSS angle such as '90deg'.
 //
 // Logos can have opaque baked-in backgrounds, so the gear hub and the project
 // header paint a plate in the same colour behind each one:
@@ -85,7 +85,6 @@ export const experiences = [
     plate: '#FFFFFF',
     specRole: "Undergrad Research Assistant",
     metric: '14 rotating beam tests · 125.64 to 565.38 MPa',
-    preview: ['/assets/gearlab/sn-figure.png', 'S-N chart of rotating beam fatigue tests', true],
     tool: 'RBF200 rotating beam rig',
   },
   {
@@ -105,7 +104,6 @@ export const experiences = [
     logoSize: [1599, 907],
     plate: '#FFFFFF',
     metric: '15-person team · rocker-bogie cave rover concept',
-    preview: ['/assets/Shovel Arm NX.png', 'Siemens NX sampling-arm engineering drawing', true],
     tool: 'Siemens NX',
   },
   {
@@ -123,7 +121,6 @@ export const experiences = [
     plate: '#E9E7E8',
     specRole: "Student Innovation Analyst",
     metric: '10+ stakeholder interviews',
-    preview: ['/assets/onramp/solution-figure.png', 'Reph concept slide from the OnRamp deck', true],
     tool: 'Customer discovery',
   },
   {
@@ -137,7 +134,7 @@ export const experiences = [
     tools: "ESP32-CAM · TinyML · 3D Printing",
     domain: "Driver Safety",
     metric: 'Camera, battery and speaker in one printed housing',
-    preview: ['/assets/echovision/enclosure.jpg', 'EchoVision printed enclosure'],
+    preview: ['/assets/echovision/enclosure.jpg', 'EchoVision printed enclosure', '90deg'],
     tool: 'ESP32-CAM',
     summary:
       'ESP32-CAM and TinyML system that detects driver drowsiness and sounds an alert, in a custom enclosure for the camera, battery, and speaker.',

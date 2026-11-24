@@ -592,9 +592,10 @@ function GearBackdrop({ inspect }) {
 // never shifts the layout. Before any tooth is read it shows the prompt; after
 // that it keeps the last tooth read. It only describes: the teeth navigate.
 function Readout({ item }) {
-  // No artifact image on file (Honda, Marion): show the logo on its own plate.
-  const [src, alt, light] = item ? item.preview || [item.logo, item.logoAlt || `${item.label} logo`] : []
-  const containLogo = !item?.preview && !item?.logoCover
+  const [src, alt, rotation] = item?.logo
+    ? [item.logo, item.logoAlt || `${item.label} logo`]
+    : item?.preview ?? []
+  const containLogo = item?.logo && !item.logoCover
 
   return (
     <div className="h-[11.5rem] overflow-hidden border border-white/10 bg-panel/95 px-4 py-4 sm:px-5" data-readout={item?.slug ?? 'prompt'}>
@@ -604,9 +605,9 @@ function Readout({ item }) {
             key={src}
             src={asset(thumbnail(src))}
             alt={alt}
-            style={item.preview ? undefined : { backgroundColor: item.plate }}
+            style={{ backgroundColor: item.logo ? item.plate : undefined, rotate: rotation }}
             className={`aspect-square w-full border border-white/10 ${
-              containLogo ? 'object-contain p-2' : light ? 'bg-[#F4F6F8] object-contain p-1' : 'object-cover'
+              containLogo ? 'object-contain p-2' : 'object-cover'
             }`}
           />
           <div className="flex min-w-0 flex-col">
