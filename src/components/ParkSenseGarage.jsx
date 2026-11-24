@@ -408,7 +408,10 @@ function Inspector({ step, d, zone }) {
 /* ------------------------------------------------------------- keypad */
 const KEYS = ['1', '2', '3', 'A', '4', '5', '6', 'B', '7', '8', '9', 'C', '*', '0', '#', 'D']
 const BLOCK_MS = 1000 // original sketch: pulseIn's default wait, the report's "full second"
+const TIMEOUT_MS = 30
 const HOLD_MS = 1400 // how long a missed reading is shown
+const KEY_FLASH_MS = 400
+const KEY_STATUS_MS = 1500
 // Approach demo: bay clear to barrier down, decelerating like a driver.
 const APPROACH = through([140, 12])
 const MARKS = [
@@ -421,15 +424,15 @@ const MARKS = [
 const btn = control
 
 export default function ParkSenseGarage() {
-  const reduce = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const root = useRef(null)
   const demo = useDemoSlider({ ref: root, initial: 140, path: APPROACH, duration: 6000 })
+  const reduce = demo.reduce
   const d = demo.value
   const [view, setView] = useState(PRESETS.default())
   const [preset, setPreset] = useState('default')
   const [inspect, setInspect] = useState(false)
   const [step, setStep] = useState(0)
-  const [pulse, setPulse] = useState(reduce ? null : 0)
+  const [pulse, setPulse] = useState(0)
   const [firmware, setFirmware] = useState('timeout')
   const [echo, setEcho] = useState(null) // { start, firmware }
   const [now, setNow] = useState(() => performance.now())
@@ -446,20 +449,33 @@ export default function ParkSenseGarage() {
   const paused = inspect || !onScreen
   const echoActive = echo && now - echo.start < HOLD_MS
   const blocked = echo && echo.firmware === 'blocking' && now - echo.start < BLOCK_MS
+  const waitingForTimeout = echoActive && echo.firmware === 'timeout' && now - echo.start < TIMEOUT_MS
 
-  // One clock for the ultrasonic pulse and the echo timers. Paused while inspecting or offscreen.
+  // Animate the pulse only while it is visible and motion is enabled.
   useEffect(() => {
-    if (paused) return undefined
+    if (paused || reduce) return undefined
     let frame
     const start = performance.now()
     const tick = (t) => {
-      setNow(t)
-      if (!reduce) setPulse(((t - start) / 1400) % 1)
+      setPulse(((t - start) / 1400) % 1)
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [paused, reduce])
+
+  // Firmware and keypad feedback expire even if the pulse animation is paused.
+  useEffect(() => {
+    const deadlines = []
+    if (echo) deadlines.push(echo.start + (echo.firmware === 'blocking' ? BLOCK_MS : TIMEOUT_MS), echo.start + HOLD_MS)
+    if (keyLog) deadlines.push(keyLog.at + KEY_FLASH_MS, keyLog.at + KEY_STATUS_MS)
+    const next = Math.min(...deadlines.filter(deadline => deadline > now))
+    if (!Number.isFinite(next)) return undefined
+    const timer = setTimeout(() => setNow(performance.now()), Math.max(1, next - performance.now()))
+    return () => clearTimeout(timer)
+  }, [echo, keyLog, now])
+
+  useEffect(() => () => cancelAnimationFrame(tween.current), [reduce])
 
   // Camera: presets tween (instantly under reduced motion); drag and keys orbit.
   const goTo = (name) => {
@@ -513,10 +529,15 @@ export default function ParkSenseGarage() {
     },
   }
 
-  const missEcho = () => setEcho({ start: performance.now(), firmware })
+  const missEcho = () => {
+    const start = performance.now()
+    setNow(start)
+    setEcho({ start, firmware })
+  }
   const press = (key) => {
     const t = performance.now()
     const ok = !(echo && echo.firmware === 'blocking' && t - echo.start < BLOCK_MS)
+    setNow(t)
     setKeyLog({ key, ok, at: t })
     if (!ok) return
     if (key === '*') setPin('')
@@ -559,7 +580,7 @@ export default function ParkSenseGarage() {
               <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#00E5FF" floodOpacity="0.8" />
             </filter>
           </defs>
-          <Scene cam={cam} d={d} zone={zone} pulse={paused ? null : pulse} echoLost={Boolean(echoActive)} highlight={highlight} />
+          <Scene cam={cam} d={d} zone={zone} pulse={paused || reduce ? null : pulse} echoLost={Boolean(echoActive)} highlight={highlight} />
           <text x="12" y={H - 12} fill="#91A8B6" fontSize="10" letterSpacing="0.08em" className="font-mono">SIMULATED BEHAVIOR · CONCEPTUAL GARAGE GEOMETRY</text>
           {inspect && <text x={W - 12} y="20" textAnchor="end" fill="#00E5FF" fontSize="11" letterSpacing="0.1em" className="font-mono">PAUSED · INSPECTING</text>}
         </svg>
@@ -683,9 +704,11 @@ export default function ParkSenseGarage() {
               ? 'Fire one ping with no echo, then press keys on the keypad.'
               : echo.firmware === 'blocking'
                 ? blocked
-                  ? `pulseIn() is still waiting (${Math.round(now - echo.start)} ms of ~1,000). loop() is stuck: key presses are lost.`
+                  ? 'pulseIn() is waiting up to ~1,000 ms. The loop is blocked and key presses are lost.'
                   : 'pulseIn() gave up after ~1,000 ms. The reading was unavailable for the whole wait.'
-                : 'pulseIn() returned 0 after 30 ms. The reading is unavailable, but loop() keeps running and the keypad answers.'}
+                : waitingForTimeout
+                  ? 'pulseIn() is waiting for the echo, with a 30 ms limit.'
+                  : 'pulseIn() returned 0 after 30 ms. The reading is unavailable, but loop() keeps running and the keypad answers.'}
           </p>
           <p className="mt-1 font-mono text-[11px] text-ti-300">Simulated timing. Outputs hold their last state for this illustration.</p>
         </div>
@@ -697,7 +720,7 @@ export default function ParkSenseGarage() {
           </p>
           <div className="mt-1 grid grid-cols-4 gap-1" role="group" aria-label="4 by 4 keypad">
             {KEYS.map((key) => {
-              const flash = keyLog && keyLog.key === key && now - keyLog.at < 400
+              const flash = keyLog && keyLog.key === key && now - keyLog.at < KEY_FLASH_MS
               return (
                 <button
                   key={key}
@@ -713,7 +736,7 @@ export default function ParkSenseGarage() {
             })}
           </div>
           <p className="mt-1 h-4 font-mono text-[11px]" aria-live="polite" data-key-status>
-            {keyLog && now - keyLog.at < 1500 && (keyLog.ok ? <span className="text-green-300">Key {keyLog.key} read</span> : <span className="text-red-300">Key {keyLog.key} lost · loop blocked</span>)}
+            {keyLog && now - keyLog.at < KEY_STATUS_MS && (keyLog.ok ? <span className="text-green-300">Key {keyLog.key} read</span> : <span className="text-red-300">Key {keyLog.key} lost · loop blocked</span>)}
           </p>
         </div>
       </div>
