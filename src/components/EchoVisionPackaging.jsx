@@ -174,6 +174,7 @@ export default function EchoVisionPackaging() {
   const [viewId, setViewId] = useState('enclosure') // phones and tablets: one photo at a time
   const [annotate, setAnnotate] = useState(true)
   const [step, setStep] = useState(null) // alert-path trace: index into PATH, or null
+  const [tracePaused, setTracePaused] = useState(false)
   const [mode, setMode] = useState('components') // or 'constraints'
   const [constraintId, setConstraintId] = useState('fov')
   const constraint = CONSTRAINTS.find((item) => item.id === constraintId)
@@ -182,19 +183,25 @@ export default function EchoVisionPackaging() {
   const current = mode === 'constraints' ? constraint.component : step === null ? selected : PATH[step]
   const visited = step === null ? [] : PATH.slice(0, step)
   const done = step === PATH.length - 1
+  const tracing = step !== null && !done
   const component = COMPONENTS.find((item) => item.id === current)
 
   // Advance one stage at a time; reduced motion jumps to the end state.
   useEffect(() => {
     if (step === null) return undefined
     setViewId((v) => viewFor(PATH[step], v))
-    if (step >= PATH.length - 1) return undefined
+    if (tracePaused || step >= PATH.length - 1) return undefined
     const timer = setTimeout(() => setStep((s) => s + 1), 1100)
     return () => clearTimeout(timer)
-  }, [step])
+  }, [step, tracePaused])
 
   const trace = () => {
+    if (tracing) {
+      setTracePaused((paused) => !paused)
+      return
+    }
     setAnnotate(true)
+    setTracePaused(false)
     setStep(reducedMotion() ? PATH.length - 1 : 0)
   }
   const pickConstraint = (id) => {
@@ -223,8 +230,8 @@ export default function EchoVisionPackaging() {
               {annotate ? 'Hide annotations' : 'Show annotations'}
             </button>
             {mode === 'components' && (
-              <button type="button" onClick={trace} disabled={step !== null && !done} className={control()}>
-                {done ? 'Replay alert path' : 'Trace alert path'}
+              <button type="button" onClick={trace} className={control()}>
+                {tracing ? (tracePaused ? 'Resume trace' : 'Pause trace') : done ? 'Replay alert path' : 'Trace alert path'}
               </button>
             )}
           </div>
