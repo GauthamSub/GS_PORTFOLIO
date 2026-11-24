@@ -4,6 +4,7 @@ import { control, slider } from '../lib/controls.js'
 import useDemoSlider, { through } from '../lib/useDemoSlider.js'
 import { DemoControls, TrackMarks } from './DemoSliderParts.jsx'
 import { ZONES, zoneOf } from '../lib/parksenseZones.js'
+import { CAR_LEN, parkingCarFaces } from '../lib/parkingCar.js'
 
 // ParkSense in a conceptual garage, drawn as a 3D-projected SVG: perspective
 // camera, painter's sort, back-face culling and near-plane clipping. No 3D
@@ -39,9 +40,9 @@ const ORDER = ['clear', 'blue', 'green', 'red']
 
 /* -------------------------------------------------------------- camera */
 const PRESETS = {
-  default: () => ({ target: [230, 0, 60], yaw: -0.85, pitch: 0.42, dist: 900 }),
+  default: () => ({ target: [255, 0, 60], yaw: -0.85, pitch: 0.42, dist: 960 }),
   driver: (d) => fromPos([d + 150, -30, 152], [0, 0, 124]),
-  overhead: () => ({ target: [250, 0, 0], yaw: 0, pitch: 1.33, dist: 860 }),
+  overhead: () => ({ target: [308, 0, 0], yaw: 0, pitch: 1.38, dist: 1120 }),
   // The sensor's eye: from behind the wall, which culls away (cutaway view)
   sensor: (d) => fromPos([-250, 45, 92], [d + 40, 0, 52]),
 }
@@ -74,109 +75,6 @@ function box([x0, y0, z0], [x1, y1, z1], style) {
   ].map((face) => ({ ...face, layer: 2, ...style }))
 }
 
-// Profile in the (x, z) plane, extruded across y = ±half.
-function prism(profile, half, styleFor) {
-  const cx = profile.reduce((s, p) => s + p[0], 0) / profile.length
-  const cz = profile.reduce((s, p) => s + p[1], 0) / profile.length
-  const faces = [
-    { pts: profile.map(([x, z]) => [x, half, z]), n: [0, 1, 0], ...styleFor('side', 1) },
-    { pts: profile.map(([x, z]) => [x, -half, z]), n: [0, -1, 0], ...styleFor('side', -1) },
-  ]
-  profile.forEach((a, i) => {
-    const b = profile[(i + 1) % profile.length]
-    let n = [b[1] - a[1], 0, -(b[0] - a[0])]
-    const mid = [(a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cz]
-    if (n[0] * mid[0] + n[2] * mid[1] < 0) n = [-n[0], 0, -n[2]]
-    faces.push({ pts: [[a[0], -half, a[1]], [b[0], -half, b[1]], [b[0], half, b[1]], [a[0], half, a[1]]], n: norm(n), ...styleFor(i) })
-  })
-  return faces.map((face) => ({ layer: 2, ...face }))
-}
-
-const CAR_LEN = 450
-const HALF = 88
-const WHEEL_R = 33
-// Side profile, front bumper at x = 0: bumper, hood, windshield, roof, rear window, boot, tail.
-const PROFILE = [[0, 24], [0, 72], [18, 84], [100, 92], [160, 138], [322, 141], [402, 98], [450, 90], [450, 24]]
-const GLASS = { 3: 'windshield', 5: 'rear-window' }
-
-function carFaces(d) {
-  const at = (pts) => pts.map(([x, y, z]) => [d + x, y, z])
-  const faces = prism(PROFILE.map(([x, z]) => [d + x, z]), HALF, (edge, side) => {
-    if (edge === 'side') {
-      const s = side * (HALF + 0.6)
-      return {
-        fill: '#7E95A6',
-        stroke: '#C9D6DF',
-        decor: [
-          // Side glass, one door line
-          { pts: at([[112, s, 97], [163, s, 132], [316, s, 135], [390, s, 101]]), fill: '#1C3142', opacity: 0.8, stroke: '#9FB4C3' },
-          { line: at([[232, s, 40], [232, s, 128]]), stroke: '#4D6476' },
-        ],
-      }
-    }
-    if (GLASS[edge]) return { fill: '#5E8FA8', opacity: 0.5, stroke: '#B6D8E6', tag: GLASS[edge] }
-    if (edge === 0) {
-      // Front face: grille between two headlights, facing the wall
-      const x = -0.6
-      return {
-        fill: '#B9C7D1',
-        stroke: '#E1E9EE',
-        tag: 'front',
-        decor: [
-          { pts: at([[x, -36, 34], [x, 36, 34], [x, 36, 57], [x, -36, 57]]), fill: '#121C27', stroke: '#516678' },
-          ...[40, 45, 50].map((z) => ({ line: at([[x, -34, z], [x, 34, z]]), stroke: '#3A4D5E' })),
-          ...[-1, 1].map((s) => ({ pts: at([[x, s * 52, 54], [x, s * 80, 54], [x, s * 80, 67], [x, s * 52, 67]]), fill: '#FFF7D6', stroke: '#FFFFFF', glow: true })),
-        ],
-      }
-    }
-    if (edge === PROFILE.length - 2) {
-      // Rear face: taillights
-      const x = CAR_LEN + 0.6
-      return {
-        fill: '#93A8B7',
-        stroke: '#C9D6DF',
-        decor: [-1, 1].map((s) => ({ pts: at([[x, s * 58, 62], [x, s * 84, 62], [x, s * 84, 79], [x, s * 58, 79]]), fill: '#E5484D', stroke: '#FF9AA0' })),
-      }
-    }
-    if (edge === PROFILE.length - 1) return { fill: '#1A2430' } // underside
-    return { fill: '#A7B8C4', stroke: '#DCE5EA' }
-  })
-  return faces
-}
-
-function wheelFaces(cx, side, spin) {
-  const n = 14
-  const y0 = side * 70
-  const y1 = side * 93
-  const ring = (y) => Array.from({ length: n }, (_, k) => {
-    const a = (k / n) * Math.PI * 2
-    return [cx + WHEEL_R * Math.cos(a), y, WHEEL_R + WHEEL_R * Math.sin(a)]
-  })
-  const outer = ring(y1)
-  const inner = ring(y0)
-  const faces = [
-    {
-      pts: outer,
-      n: [0, side, 0],
-      fill: '#0A1018',
-      stroke: '#5F7383',
-      // Hub and three spokes, turned by the distance travelled
-      decor: [
-        ...[0, 1, 2].map((k) => {
-          const a = spin + (k * Math.PI * 2) / 3
-          return { line: [[cx, y1 + side * 0.4, WHEEL_R], [cx + 22 * Math.cos(a), y1 + side * 0.4, WHEEL_R + 22 * Math.sin(a)]], stroke: '#B8C6D1', width: 2.2 }
-        }),
-        { pts: Array.from({ length: 8 }, (_, k) => [cx + 7 * Math.cos((k * Math.PI) / 4), y1 + side * 0.5, WHEEL_R + 7 * Math.sin((k * Math.PI) / 4)]), fill: '#C9D6DF' },
-      ],
-    },
-  ]
-  for (let k = 0; k < n; k++) {
-    const a = ((k + 0.5) / n) * Math.PI * 2
-    faces.push({ pts: [inner[k], inner[(k + 1) % n], outer[(k + 1) % n], outer[k]], n: [Math.cos(a), 0, Math.sin(a)], fill: '#121A23', stroke: '#2B3A47' })
-  }
-  return faces.map((face) => ({ layer: 2, wheelSide: side, ...face }))
-}
-
 function armFaces(angle) {
   // SG90 on a post beside the bay, close to the wall. 0°: arm up; 90°: across the bay.
   const pivot = [4, -120, 52]
@@ -200,7 +98,11 @@ function sceneFaces(d, zone) {
   const z = ZONES[zone]
   const faces = []
   // Floor, bay lines, shadow (layer 0); wall and what is mounted on it (layer 1)
-  faces.push({ pts: [[0, -165, 0], [640, -165, 0], [640, 165, 0], [0, 165, 0]], fill: '#0D1824', stroke: '#22394A', layer: 0 })
+  const floor = [[0, -165, 0], [640, -165, 0], [640, 165, 0], [0, 165, 0]]
+  faces.push({ pts: floor, fill: 'url(#garage-floor)', stroke: '#263b4d', layer: 0, decor: [
+    ...Array.from({ length: 15 }, (_, i) => ({ line: [[40 + i * 40, -165, 0], [40 + i * 40, 165, 0]], stroke: '#273947', width: 0.5 })),
+    ...[-120, -80, -40, 0, 40, 80, 120].map((y) => ({ line: [[0, y, 0], [640, y, 0]], stroke: '#273947', width: 0.5 })),
+  ] })
   ;[-112, 112].forEach((y) => faces.push({ pts: [[24, y - 3, 0.2], [600, y - 3, 0.2], [600, y + 3, 0.2], [24, y + 3, 0.2]], fill: '#C8D2DA', layer: 0 }))
   faces.push({ pts: [[24, -112, 0.2], [24, 112, 0.2], [30, 112, 0.2], [30, -112, 0.2]], fill: '#C8D2DA', layer: 0 })
   faces.push({ pts: [[d - 6, -96, 0.4], [d + CAR_LEN + 8, -96, 0.4], [d + CAR_LEN + 8, 96, 0.4], [d - 6, 96, 0.4]], fill: '#000000', opacity: 0.45, layer: 0 })
@@ -226,8 +128,7 @@ function sceneFaces(d, zone) {
   }
   faces.push({ pts: [[1, 27, 128], [1, 35, 128], [1, 35, 136], [1, 27, 136]], n: [1, 0, 0], fill: z.rgb ?? '#2A3846', stroke: '#9FB4C3', glow: Boolean(z.rgb), tag: 'matrix', layer: 1 })
   // Objects, depth-sorted
-  faces.push(...carFaces(d))
-  ;[-1, 1].forEach((side) => [d + 80, d + 370].forEach((cx) => faces.push(...wheelFaces(cx, side, -d / WHEEL_R))))
+  faces.push(...parkingCarFaces(d))
   faces.push(...armFaces(z.angle))
   return faces
 }
@@ -263,10 +164,10 @@ function drawFace(cam, face, key, highlight) {
   const lit = highlight && face.tag && highlight.includes(face.tag)
   const decor = (face.decor || []).map((item, i) => {
     if (item.line) {
-      const l = clipNear(item.line.map((p) => project(cam, p)))
-      if (l.length < 2) return null
-      const [a, b] = [toScreen(l[0]), toScreen(l[1])]
-      return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={item.stroke} strokeWidth={item.width ?? 1} />
+      const pts = item.line.map((p) => project(cam, p))
+      const segments = pts.slice(1).map((p, j) => clipNear([pts[j], p]))
+      const d = segments.filter((segment) => segment.length >= 2).map(([a, b]) => `M ${toScreen(a)} L ${toScreen(b)}`).join(' ')
+      return <path key={i} d={d} fill="none" stroke={item.stroke} strokeWidth={item.width ?? 1} />
     }
     const p = clipNear(item.pts.map((q) => project(cam, q)))
     return p.length < 3 ? null : <polygon key={i} points={ptsAttr(p)} fill={item.fill} fillOpacity={item.opacity ?? 1} stroke={item.stroke ?? 'none'} strokeWidth="0.8" filter={item.glow ? 'url(#garage-glow)' : undefined} />
@@ -287,7 +188,38 @@ function drawFace(cam, face, key, highlight) {
   )
 }
 
-function Scene({ cam, d, zone, pulse, echoLost, highlight }) {
+function UltrasonicPulse({ cam, distance, running, echoLost }) {
+  // Isolate the pulse clock so idling at a fixed distance leaves the mesh still.
+  const [pulse, setPulse] = useState(0)
+  useEffect(() => {
+    if (!running) return undefined
+    let frame
+    let start
+    const tick = (time) => {
+      start ??= time
+      const elapsed = (time - start) / 1400
+      setPulse(echoLost ? Math.min(elapsed, 1) : elapsed % 1)
+      if (!echoLost || elapsed < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [running, echoLost])
+
+  const back = pulse > 0.5
+  if (!running || (echoLost && back)) return null
+  const progress = back ? (1 - pulse) * 2 : pulse * 2
+  const x = 4 + (distance - 4) * progress
+  const radius = 4 + 21 * progress
+  const pts = Array.from({ length: 24 }, (_, k) => {
+    const angle = k * Math.PI / 12
+    return project(cam, [x, radius * Math.cos(angle), 55 + radius * Math.sin(angle)])
+  })
+  if (pts.some((point) => point[2] < NEAR)) return null
+  const opacity = echoLost ? 0.85 * (1 - progress) : back ? 0.75 * progress : 0.85
+  return <polygon points={ptsAttr(pts)} fill="none" stroke={echoLost ? '#fbbf24' : '#65e0ef'} strokeWidth="1.4" strokeOpacity={opacity} strokeDasharray={back ? '4 3' : undefined} />
+}
+
+function Scene({ cam, d, zone, pulseActive, echoLost, highlight }) {
   const faces = useMemo(() => sceneFaces(d, zone), [d, zone])
   const order = useMemo(() => {
     const visible = faces.filter((face) => !face.n || dot(face.n, sub(cam.pos, face.pts[0])) > 0)
@@ -309,47 +241,28 @@ function Scene({ cam, d, zone, pulse, echoLost, highlight }) {
   const s0 = screenPoint(cam, [4, 0, 55])
   const s1 = screenPoint(cam, [d, 0, 55])
   const mid = screenPoint(cam, [(4 + d) / 2, 0, 72])
+  const shortProjection = s0 && s1 && Math.abs(s0[0] - s1[0]) < 32
   const tick = (x) => [screenPoint(cam, [x, 0, 45]), screenPoint(cam, [x, 0, 65])]
   const lit = (tag) => highlight?.includes(tag)
-
-  // Ultrasonic burst: a ring travelling out to the bumper and an echo coming
-  // back. Out: pulse 0 to 0.5; back: 0.5 to 1. A lost echo never comes back.
-  let ring = null
-  if (pulse !== null) {
-    const back = pulse > 0.5
-    if (!(back && echoLost)) {
-      const s = back ? 1 - (pulse - 0.5) * 2 : pulse * 2
-      const x = 4 + (Math.max(d, 10) - 4) * (echoLost ? Math.min(pulse * 2, 1) * 1.6 : s)
-      const r = 5 + 26 * (back ? 1 - s : s)
-      const pts = Array.from({ length: 18 }, (_, k) => {
-        const a = (k / 18) * Math.PI * 2
-        return project(cam, [x, r * Math.cos(a), 55 + r * Math.sin(a)])
-      })
-      if (pts.every((p) => p[2] >= NEAR)) {
-        ring = <polygon points={ptsAttr(pts)} fill="none" stroke={back ? '#7FE3F2' : '#00E5FF'} strokeWidth="1.4" strokeOpacity={echoLost ? 0.6 * (1 - pulse) : 0.85} strokeDasharray={back ? '4 4' : undefined} />
-      }
-    }
-  }
 
   return (
     <>
       {order.map((face, i) => drawFace(cam, face, i, highlight))}
-      {ring}
+      <UltrasonicPulse cam={cam} distance={d} running={pulseActive} echoLost={echoLost} />
       {s0 && s1 && (
         <g data-dimension>
           <line x1={s0[0]} y1={s0[1]} x2={s1[0]} y2={s1[1]} stroke={echoLost ? '#FBBF24' : lit('dimension') ? '#00E5FF' : ZONES[zone].color} strokeWidth={lit('dimension') ? 2.4 : 1.6} strokeDasharray="6 4" />
           {[tick(4), tick(d)].map(([a, b], i) => a && b && <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#DCE7EE" strokeWidth="1.2" />)}
           {mid && (
-            <text x={mid[0]} y={mid[1]} textAnchor="middle" fill={echoLost ? '#FBBF24' : '#FFFFFF'} fontSize="13" fontWeight="600" className="font-mono" paintOrder="stroke" stroke="#05080F" strokeWidth="3">
-              {echoLost ? 'NO ECHO' : `${d} cm`}
+            <text x={mid[0] + (shortProjection ? 25 : 0)} y={mid[1]} textAnchor={shortProjection ? 'start' : 'middle'} fill={echoLost ? '#FBBF24' : '#FFFFFF'} fontSize="13" fontWeight="600" className="hidden font-mono sm:block" paintOrder="stroke" stroke="#05080F" strokeWidth="3">
+              {echoLost ? 'NO ECHO' : `${Math.round(d)} cm`}
             </text>
           )}
         </g>
       )}
-      <Label cam={cam} at={[0, 0, 36]} text="HC-SR04" lit={lit('sensor')} />
+      <Label cam={cam} at={[0, 0, 23]} text="HC-SR04" lit={lit('sensor')} />
       <Label cam={cam} at={[0, 0, 170]} text="MAX7219 · RGB" lit={lit('matrix')} />
       <Label cam={cam} at={[4, -120, 168]} text="SG90 ARM" lit={lit('arm')} />
-      <Label cam={cam} at={[d + 40, 0, 118]} text="FRONT" />
     </>
   )
 }
@@ -358,7 +271,7 @@ function Label({ cam, at, text, lit }) {
   const p = screenPoint(cam, at)
   if (!p || p[0] < 0 || p[0] > W || p[1] < 10 || p[1] > H) return null
   return (
-    <text x={p[0]} y={p[1]} textAnchor="middle" fill={lit ? '#00E5FF' : '#C0D1DD'} fontSize="11" letterSpacing="0.08em" className="font-mono" paintOrder="stroke" stroke="#05080F" strokeWidth="3">
+    <text x={p[0]} y={p[1]} textAnchor="middle" fill={lit ? '#00E5FF' : '#C0D1DD'} fontSize="11" letterSpacing="0.08em" className="hidden font-mono sm:block" paintOrder="stroke" stroke="#05080F" strokeWidth="3">
       {text}
     </text>
   )
@@ -424,15 +337,14 @@ const MARKS = [
 const btn = control
 
 export default function ParkSenseGarage() {
-  const root = useRef(null)
-  const demo = useDemoSlider({ ref: root, initial: 140, path: APPROACH, duration: 6000 })
+  const stage = useRef(null)
+  const demo = useDemoSlider({ ref: stage, initial: 140, path: APPROACH, duration: 6000, round: (value) => value })
   const reduce = demo.reduce
-  const d = demo.value
+  const d = Math.round(demo.value)
   const [view, setView] = useState(PRESETS.default())
   const [preset, setPreset] = useState('default')
   const [inspect, setInspect] = useState(false)
   const [step, setStep] = useState(0)
-  const [pulse, setPulse] = useState(0)
   const [firmware, setFirmware] = useState('timeout')
   const [echo, setEcho] = useState(null) // { start, firmware }
   const [now, setNow] = useState(() => performance.now())
@@ -441,28 +353,15 @@ export default function ParkSenseGarage() {
   const sliderId = useId()
   const drag = useRef(null)
   const tween = useRef(0)
-  const onScreen = useInView(root)
+  const onScreen = useInView(stage)
 
   const zone = zoneOf(d)
   const z = ZONES[zone]
   const cam = useMemo(() => basis(view), [view])
-  const paused = inspect || !onScreen
+  const pulseActive = onScreen && !inspect && !reduce && demo.status !== 'paused'
   const echoActive = echo && now - echo.start < HOLD_MS
   const blocked = echo && echo.firmware === 'blocking' && now - echo.start < BLOCK_MS
   const waitingForTimeout = echoActive && echo.firmware === 'timeout' && now - echo.start < TIMEOUT_MS
-
-  // Animate the pulse only while it is visible and motion is enabled.
-  useEffect(() => {
-    if (paused || reduce) return undefined
-    let frame
-    const start = performance.now()
-    const tick = (t) => {
-      setPulse(((t - start) / 1400) % 1)
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [paused, reduce])
 
   // Firmware and keypad feedback expire even if the pulse animation is paused.
   useEffect(() => {
@@ -548,7 +447,7 @@ export default function ParkSenseGarage() {
   const reading = echoActive ? 'unavailable' : `${d} cm`
 
   return (
-    <div ref={root} data-garage data-zone={zone} data-arm-angle={z.angle} data-camera={preset ?? 'custom'} data-reading={reading}>
+    <div data-garage data-zone={zone} data-arm-angle={z.angle} data-camera={preset ?? 'custom'} data-reading={reading}>
       <div className="flex flex-wrap items-end justify-between gap-3" aria-live={demo.live} aria-atomic="true">
         <p className="font-mono text-4xl tabular-nums text-white">
           {echoActive ? <span className="text-amber-300">— —</span> : <output htmlFor={sliderId}>{d}</output>}
@@ -559,16 +458,31 @@ export default function ParkSenseGarage() {
         </span>
       </div>
 
-      <div className="relative mt-3">
+      <div ref={stage} className="relative mt-3">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           tabIndex={0}
           aria-label={`Garage, front-in parking: the car's headlights and grille face the wall sensor. Distance ${reading}. ${z.label}. Barrier ${z.angle} degrees. Drag or use arrow keys to rotate the view.`}
-          className="block w-full cursor-grab touch-pan-y select-none rounded-sm border border-white/10 bg-[#070e18] outline-none focus-visible:border-hud active:cursor-grabbing"
+          className="block w-full cursor-grab touch-pan-y select-none rounded-sm border border-white/10 bg-[radial-gradient(ellipse_at_50%_30%,#142435,#070e18_76%)] outline-none focus-visible:border-hud active:cursor-grabbing"
           {...pointer}
         >
           <defs>
+            <linearGradient id="garage-body" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="#a5c3d3" />
+              <stop offset="0.4" stopColor="#678da6" />
+              <stop offset="0.78" stopColor="#3c6178" />
+              <stop offset="1" stopColor="#486c83" />
+            </linearGradient>
+            <linearGradient id="garage-floor" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="#182936" />
+              <stop offset="1" stopColor="#101b27" />
+            </linearGradient>
+            <linearGradient id="garage-glass" x1="0" y1="0" x2="1" y2="1">
+              <stop stopColor="#416173" />
+              <stop offset="0.53" stopColor="#253e50" />
+              <stop offset="1" stopColor="#172936" />
+            </linearGradient>
             <filter id="garage-glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="1.6" result="b" />
               <feMerge>
@@ -580,8 +494,7 @@ export default function ParkSenseGarage() {
               <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#00E5FF" floodOpacity="0.8" />
             </filter>
           </defs>
-          <Scene cam={cam} d={d} zone={zone} pulse={paused || reduce ? null : pulse} echoLost={Boolean(echoActive)} highlight={highlight} />
-          <text x="12" y={H - 12} fill="#91A8B6" fontSize="10" letterSpacing="0.08em" className="font-mono">SIMULATED BEHAVIOR · CONCEPTUAL GARAGE GEOMETRY</text>
+          <Scene cam={cam} d={demo.value} zone={zone} pulseActive={pulseActive} echoLost={Boolean(echoActive)} highlight={highlight} />
           {inspect && <text x={W - 12} y="20" textAnchor="end" fill="#00E5FF" fontSize="11" letterSpacing="0.1em" className="font-mono">PAUSED · INSPECTING</text>}
         </svg>
       </div>
@@ -598,13 +511,14 @@ export default function ParkSenseGarage() {
           max="150"
           step="1"
           {...demo.inputProps}
+          value={d}
           disabled={inspect}
           aria-valuetext={`${d} centimeters, ${z.label}`}
           className={`${slider} mt-3 disabled:cursor-not-allowed disabled:opacity-40`}
         />
         <TrackMarks min={10} max={150} marks={MARKS} />
         <div className="mt-1">
-          <DemoControls demo={demo} reset="Reset to 140 cm" />
+          <DemoControls demo={demo} reset="Reset to 140 cm" disabled={inspect} />
         </div>
       </div>
 
@@ -612,6 +526,7 @@ export default function ParkSenseGarage() {
           (the scene itself also orbits by drag or arrow keys). */}
       <div className="mt-4 flex flex-wrap items-start gap-2" role="group" aria-label="Camera">
         {[
+          ['default', 'Overview'],
           ['driver', 'Driver'],
           ['overhead', 'Overhead'],
           ['sensor', 'Sensor'],
@@ -625,9 +540,6 @@ export default function ParkSenseGarage() {
             Rotate view <span aria-hidden="true" className="ml-2 text-ti-400 transition-transform group-open:rotate-90">›</span>
           </summary>
           <div className="mt-2 flex flex-wrap gap-1">
-            <button type="button" onClick={() => goTo('default')} className={btn(false)}>
-              Reset View
-            </button>
             {[
               ['◀', 'Rotate left', [0.26, 0]],
               ['▶', 'Rotate right', [-0.26, 0]],

@@ -1,5 +1,7 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
-import { control } from '../lib/controls.js'
+import { Suspense, lazy, useId, useRef, useState } from 'react'
+import { control, slider } from '../lib/controls.js'
+import useDemoSlider from '../lib/useDemoSlider.js'
+import { DemoControls } from './DemoSliderParts.jsx'
 import EvidenceTag from './EvidenceTag.jsx'
 
 // The 3D garage is its own chunk: only this page downloads it.
@@ -29,30 +31,16 @@ const steps = [
   ['Loop continues', 'loop() moves on and handleKeypad() runs on the next pass. Nothing froze.'],
 ]
 const TOTAL_MS = WAIT_MS + STEP_MS * 3
+const playback = (progress) => progress * TOTAL_MS
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function MissingEcho() {
-  // `clock` is real milliseconds into the playback. Reduced motion skips the
-  // playback and shows the finished sequence.
-  const [clock, setClock] = useState(() => (reducedMotion() ? TOTAL_MS : 0))
-  const [run, setRun] = useState(0)
-
-  useEffect(() => {
-    if (reducedMotion()) {
-      setClock(TOTAL_MS)
-      return undefined
-    }
-    let frame
-    const start = performance.now()
-    const tick = (now) => {
-      const next = Math.min(now - start, TOTAL_MS)
-      setClock(next)
-      if (next < TOTAL_MS) frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [run])
+  const frame = useRef(null)
+  const id = useId()
+  const [initial] = useState(() => (reducedMotion() ? TOTAL_MS : 0))
+  const demo = useDemoSlider({ ref: frame, initial, path: playback, duration: TOTAL_MS })
+  const clock = demo.value
 
   const elapsed = Math.min(clock / SCALE, TIMEOUT) // simulated ms waited so far
   const timedOut = clock >= WAIT_MS
@@ -64,7 +52,7 @@ function MissingEcho() {
 
   return (
     <div className="mt-5 grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-parksense-echo>
-      <div className="min-w-0">
+      <div ref={frame} className="min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <p className="font-mono text-4xl tabular-nums text-white" data-echo-elapsed>
             {elapsed.toFixed(1)}
@@ -121,8 +109,8 @@ function MissingEcho() {
           </div>
           <div className="mt-3 h-2 bg-white/10" aria-hidden="true">
             <div
-              className="h-full"
-              style={{ width: `${(elapsed / TIMEOUT) * 100}%`, backgroundColor: timedOut ? '#fbbf24' : '#00e5ff' }}
+              className="h-full origin-left"
+              style={{ transform: `scaleX(${elapsed / TIMEOUT})`, backgroundColor: timedOut ? '#fbbf24' : '#00e5ff' }}
             />
           </div>
           <div className="mt-1.5 flex justify-between font-mono text-[11px] text-ti-300" aria-hidden="true">
@@ -130,18 +118,13 @@ function MissingEcho() {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button
-            type="button"
-            onClick={() => setRun((value) => value + 1)}
-            className={control()}
-          >
-            Replay sequence
-          </button>
-          <p className="text-sm leading-relaxed text-ti-300">
-            Playback slowed {SCALE}×: 30 ms shown over {WAIT_MS / 1000} s.
-            <span className="motion-safe:hidden"> Reduced motion: final state shown.</span>
-          </p>
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <label htmlFor={id} className="font-mono text-xs text-ti-300">Scrub sequence</label>
+          <input id={id} type="range" min="0" max={TOTAL_MS} step="1" {...demo.inputProps} aria-valuetext={`${steps[current][0]}, ${elapsed.toFixed(1)} milliseconds waited`} className={`${slider} mt-1`} />
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <DemoControls demo={demo} />
+            <p className="text-sm text-ti-300">30 ms shown over {WAIT_MS / 1000} s.</p>
+          </div>
         </div>
       </div>
 

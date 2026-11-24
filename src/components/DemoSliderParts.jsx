@@ -2,34 +2,31 @@ import { control } from '../lib/controls.js'
 
 const LABEL = { demonstrating: 'Demonstrating', paused: 'Paused', manual: 'Manual' }
 
-// Status pill + Pause / Resume / Replay (+ Reset where the baseline is distinct;
-// `reset` is then the button text, naming the baseline).
+// Keep the primary playback button mounted so it retains keyboard focus when
+// switching between Play, Pause, Resume and Replay.
 // Under reduced motion there is no demo, so only Reset can show.
-export function DemoControls({ demo, reset = null }) {
+export function DemoControls({ demo, reset = null, disabled = false }) {
   const { status, phase } = demo
   const showReset = reset && demo.value !== demo.initial
+  const action = {
+    demonstrating: ['Pause', demo.pause],
+    paused: ['Resume', demo.resume],
+    manual: ['Replay', demo.replay],
+    idle: [demo.ran ? 'Replay' : 'Play demo', demo.replay],
+  }[phase]
   return (
     <div className="flex flex-wrap items-center gap-2" data-demo-status={status}>
       {!demo.reduce && (
-        <span
-          role="status"
-          className={`inline-flex min-h-[28px] items-center rounded-full border border-white/15 px-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300 ${LABEL[status] ? '' : 'sr-only'}`}
-        >
-          {LABEL[status] ?? ''}
-        </span>
-      )}
-      {!demo.reduce && phase === 'demonstrating' && (
-        <button type="button" onClick={demo.pause} className={control()}>Pause</button>
+        <>
+          <button type="button" onClick={action[1]} disabled={disabled} className={`${control()} min-w-24 justify-center`}>{action[0]}</button>
+          <span role="status" className="font-mono text-xs text-ti-300">{LABEL[status] ?? ''}</span>
+        </>
       )}
       {!demo.reduce && phase === 'paused' && (
-        <button type="button" onClick={demo.resume} className={control()}>Resume</button>
-      )}
-      {/* Also after a takeover before the demo ever started */}
-      {!demo.reduce && (demo.ran || phase === 'manual') && phase !== 'demonstrating' && (
-        <button type="button" onClick={demo.replay} className={control()}>Replay</button>
+        <button type="button" onClick={demo.replay} disabled={disabled} className={control()}>Replay</button>
       )}
       {showReset && (
-        <button type="button" onClick={demo.reset} className={control()}>{reset}</button>
+        <button type="button" onClick={demo.reset} disabled={disabled} className={control()}>{reset}</button>
       )}
     </div>
   )
