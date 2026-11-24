@@ -1,5 +1,6 @@
 import { createElement, useId, useLayoutEffect, useRef } from 'react'
 import { useTransform } from 'framer-motion'
+import { asset } from '../data/experiences.js'
 
 const clamp = value => Math.max(0, Math.min(1, Number(value)))
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }
@@ -23,55 +24,45 @@ function ScrollTransform({ as = 'g', value, opacity, ...props }) {
   return createElement(as, { ...props, ref, transform: value.get(), opacity: opacity?.get() })
 }
 
-function Roadster({ progress, fire, still, id }) {
+// Twelve transparent renders from the same coupe mesh as ParkSense. One
+// clipped frame shows at a time, so the wheels can roll without loading 3D.
+const COUPE_HEIGHT = 49
+const COUPE_FRAMES = 12
+
+function Coupe({ progress, fire, still, id }) {
   const flame = useTransform(fire, value => {
     const power = still ? .8 : clamp(value)
-    return `scale(${.22 + power * .78} ${.64 + power * .36})`
+    return `scale(${.40 + power * .60} ${.72 + power * .28})`
   })
-  const turn = useTransform(progress, value => `rotate(${still ? 25 : clamp(value) * 420})`)
-  const visible = useTransform(fire, value => still ? .9 : clamp(value))
+  const turn = useTransform(progress, value => {
+    const frame = still ? 0 : Math.floor(clamp(value) * COUPE_FRAMES * 6) % COUPE_FRAMES
+    return `translate(0 ${-frame * COUPE_HEIGHT})`
+  })
+  const visible = useTransform(fire, value => still ? .95 : Math.sqrt(clamp(value)))
   return <>
     <defs>
-      <linearGradient id={`${id}-jet`} x1="0" y1="0" x2="-29" y2="0" gradientUnits="userSpaceOnUse">
-        <stop stopColor="var(--plume-core, #fff3d6)" />
-        <stop offset=".38" stopColor="var(--plume-mid, #e9b654)" />
-        <stop offset="1" stopColor="var(--plume-edge, #b7791f)" stopOpacity="0" />
+      <linearGradient id={`${id}-jet`} x1="0" y1="0" x2="-34" y2="0" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#ff7056" />
+        <stop offset=".32" stopColor="#ff293f" />
+        <stop offset=".74" stopColor="#ec123f" />
+        <stop offset="1" stopColor="#bf0039" stopOpacity="0" />
       </linearGradient>
-      <linearGradient id={`${id}-body`} x1="0" x2="0" y1="52" y2="97" gradientUnits="userSpaceOnUse">
-        <stop stopColor="var(--model-light)" />
-        <stop offset=".45" stopColor="var(--model-mid)" />
-        <stop offset=".56" stopColor="var(--model-light)" />
-        <stop offset="1" stopColor="var(--model-mid)" />
-      </linearGradient>
+      <radialGradient id={`${id}-shadow`}>
+        <stop stopColor="#020617" stopOpacity=".38" />
+        <stop offset="1" stopColor="#020617" stopOpacity="0" />
+      </radialGradient>
     </defs>
-    <path d="M20 107H176" {...edge} strokeOpacity=".26" />
-    <g transform="translate(31 91)">
+    <ellipse cx="103" cy="103" rx="73" ry="6" fill={`url(#${id}-shadow)`} stroke="none" />
+    <g transform="translate(37 90)">
       <ScrollTransform value={flame} opacity={visible} data-plume="automotive" stroke="none">
-        <path d="M0 -3C-10 -6 -18 -2 -29 -3C-22 -1 -21 0 -29 2C-19 1 -11 6 0 3Z" fill={`url(#${id}-jet)`} />
-        <path d="M-1 -1.5Q-7 -2 -15 0Q-7 2 -1 1.5ZM-16 0L-20 -1L-24 0L-20 1Z" fill="var(--plume-core, #fff3d6)" fillOpacity=".88" />
+        <path d="M1 -2.6C-11 -7 -20 -3 -34 -4C-23 -1 -26 1 -35 4C-22 2 -14 7 1 3.2Z" fill={`url(#${id}-jet)`} />
+        <path d="M1 -1.4C-6 -3.2 -11 -1.5 -19 0C-11 1.5 -6 3 1 1.7Z" fill="#ff9c87" />
+        <path d="M-22 -1L-27 -1.6L-30 0L-26 1Z" fill="#ff4254" fillOpacity=".86" />
       </ScrollTransform>
     </g>
-    <g {...line} strokeLinejoin="round" strokeLinecap="round">
-      {/* The body encloses separate wheel openings, with the front pointing right. */}
-      <path d="M29 88L31 77Q34 70 49 69L63 67L77 55Q86 48 100 51Q108 53 122 66L148 70Q163 72 168 79L173 82L169 93L152 97A13 13 0 0 0 126 97H66A13 13 0 0 0 40 97L29 94Z" fill={`url(#${id}-body)`} />
-      <path d="M68 67L81 57Q90 52 99 55Q106 57 116 66L72 68Z" fill="var(--model-dark)" />
-      <path d="M96 55L101 67M80 58Q88 54 95 56M116 67L122 69M104 69L107 71H114L116 69L113 67Z" {...edge} />
-      <path d="M35 75Q50 69 63 74M65 75Q100 72 127 74Q143 69 157 77M67 91H121L126 86M76 76L73 89H114L123 76M82 77H91" {...edge} />
-      <path d="M31 77H43L38 81H30Z M154 77L165 79L171 82L161 82Z" fill="var(--plume-core)" strokeWidth=".8" />
-      <path d="M30 86H38L34 92H28M158 90L169 87M154 95L173 91M69 96H123" strokeWidth="1" />
-      {[53, 139].map(x => (
-        <g key={x} transform={`translate(${x} 95)`}>
-          <circle r="11.3" fill="var(--model-dark)" />
-          <circle r="8.2" fill="var(--model-mid)" strokeWidth=".8" />
-          <ScrollTransform value={turn} data-wheel-spokes>
-            {[0, 60, 120, 180, 240, 300].map(angle => (
-              <path key={angle} d="M-.8 -2.2L-2.3 -7H-.9L.8 -2.5L1.1 -7H2.2L1 -2.2Z" transform={`rotate(${angle})`} fill="currentColor" stroke="none" fillOpacity=".8" />
-            ))}
-          </ScrollTransform>
-          <circle r="2.1" fill="var(--model-dark)" strokeWidth=".8" />
-        </g>
-      ))}
-    </g>
+    <svg x="32" y="55" width="144" height={COUPE_HEIGHT} overflow="hidden">
+      <ScrollTransform as="image" value={turn} data-wheel-frames href={asset('/assets/automotive-coupe.webp')} width="144" height={COUPE_HEIGHT * COUPE_FRAMES} />
+    </svg>
   </>
 }
 
@@ -160,6 +151,6 @@ function RobotArm({ progress, still }) {
 export default function BridgeArtwork({ kind, progress, fire, still }) {
   const id = `bridge-plume-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   return <svg viewBox="0 0 180 160" fill="none" stroke="currentColor" className="block h-auto w-full overflow-visible" aria-hidden="true" data-artwork={kind} data-kind={kind}>
-    {kind === 'automotive' ? <Roadster progress={progress} fire={fire} still={still} id={id} /> : kind === 'aerospace' ? <Rocket progress={progress} fire={fire} still={still} id={id} /> : <RobotArm progress={progress} still={still} />}
+    {kind === 'automotive' ? <Coupe progress={progress} fire={fire} still={still} id={id} /> : kind === 'aerospace' ? <Rocket progress={progress} fire={fire} still={still} id={id} /> : <RobotArm progress={progress} still={still} />}
   </svg>
 }
