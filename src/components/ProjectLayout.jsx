@@ -27,13 +27,6 @@ const sequence = [...experiences, { ...misc, label: 'Workshop' }]
 const eyebrow = 'font-mono text-xs uppercase tracking-[0.08em] text-ti-400'
 const label = 'font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400'
 
-// Marion's red darkens toward the image edge, so its edge is faded into the plate.
-const featherMask = {
-  maskImage:
-    'linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent)',
-  maskComposite: 'intersect',
-}
-
 // Role, timeline, status, tools: one compact row, above the artifact, so the
 // visitor knows what the page is before a multi-screen module starts. Status is
 // amber: work in progress, never read as a selection or a finished result.
@@ -121,13 +114,14 @@ export default function ProjectLayout({ project, contribution, status, result, t
           {project.logo && (
             <div
               style={{ backgroundColor: project.plate }}
-              className="hidden h-24 shrink-0 items-center rounded-sm px-6 py-4 sm:flex"
+              className={`hidden h-24 shrink-0 items-center rounded-sm sm:flex ${
+                project.logoCover ? 'w-44 overflow-hidden' : 'px-6 py-4'
+              }`}
             >
               <img
                 src={asset(thumbnail(project.logo))}
                 alt={project.logoAlt || `${project.label} logo`}
-                style={project.feather ? featherMask : undefined}
-                className="max-h-full max-w-[11rem] object-contain"
+                className={project.logoCover ? 'h-full w-full scale-[1.4] object-cover' : 'max-h-full max-w-[11rem] object-contain'}
               />
             </div>
           )}

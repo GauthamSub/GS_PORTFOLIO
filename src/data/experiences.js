@@ -17,11 +17,12 @@
 //   preview: [src, alt, light?] artifact thumbnail. Omit when no artifact image
 //            exists; the card then shows the logo and says so.
 //
-// Logo PNGs have opaque baked-in backgrounds, so the gear hub and the project
+// Logos can have opaque baked-in backgrounds, so the gear hub and the project
 // header paint a plate in the same colour behind each one:
 //   logoSize: natural pixel size (keeps the fitted box equal to the drawn image)
 //   plate:    the logo's own background colour, sampled from its pixels
-//   feather:  optional edge fade in SVG units (default 3)
+//   feather:  optional hub edge fade in SVG units (default 3, 0 for crisp edges)
+//   logoCover: optional full-bleed artwork, with a zoom factor for the hub disc
 // Entries with `logo: null` show their name as text in the hub and get no
 // logo plate on their page.
 
@@ -57,10 +58,12 @@ export const experiences = [
     domain: "Automotive",
     summary:
       'Incoming co-op on the high pressure die casting line at Honda’s Transmission Manufacturing Plant in Russells Point, Ohio.',
-    // https://hondanews.com/en-US/honda-automobiles/releases/release-037be8ff6b3f99e0bc37a5613401dd58/photos/0
-    logo: '/assets/experience-logos/honda-autos.jpg',
-    logoSize: [928, 587],
-    plate: '#FFFFFF',
+    // https://hondanews.com/en-US/photos/photo-a463299e9046a088b84018a7580934ed-honda-debuted-a-new-h-mark-logo-that-will-be-used-exclusively-for-the-next-generation-ev-models
+    logo: '/assets/experience-logos/honda-hmark-sunset.jpg',
+    logoAlt: 'Honda H mark on a dusk sky',
+    logoSize: [928, 441],
+    logoCover: 1.055,
+    plate: '#05071F',
     specRole: "Incoming Co-op",
     metric: 'Placement confirmed · work starts January 2027',
     metricLabel: 'Status',
@@ -151,10 +154,12 @@ export const experiences = [
     domain: "Mechanical Design",
     summary:
       'Designed a teaching universal testing machine in SolidWorks that handles three types of material test. Five design iterations with drawings, bill of materials, and assembly plans.',
-    logo: '/assets/osu marion logo.png',
-    logoSize: [330, 343],
-    plate: '#A80D0F',
-    feather: 8, // edges vignette darker than the interior red; fade over that band
+    // Campus logo from https://osumarion.osu.edu/media/534
+    logo: '/assets/experience-logos/marion-campus.jpg',
+    logoAlt: 'The Ohio State University at Marion logo',
+    logoSize: [505, 399],
+    plate: '#FFFFFF',
+    feather: 0,
     specRole: "Undergrad Researcher",
     metric: '5 design iterations · 3 material tests',
     tool: 'SolidWorks',

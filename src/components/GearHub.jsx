@@ -33,12 +33,15 @@ const HOLES = experiences.map((item, i) => {
   return { slug: item.slug, cx: (114 * Math.cos(a)).toFixed(2), cy: (114 * Math.sin(a)).toFixed(2) }
 })
 
-// Fit each logo so its corners stay inside the hub disc (r 76) and it is no
-// wider than 130. `box` matches the drawn image exactly, so the feather mask
-// lands on the image edge. Teeth with no logo show their name as hub text.
+// Fit contained logos inside the hub disc. Full-bleed artwork fills the disc
+// and is cropped by its circular clip. Teeth without images show hub text.
 const LOGOS = experiences
   .filter((item) => item.logo)
   .map((item) => {
+    if (item.logoCover) {
+      const diameter = HUB_R * 2 * item.logoCover
+      return { ...item, box: { w: diameter, h: diameter } }
+    }
     const [w, h] = item.logoSize
     const s = Math.min(76 / Math.hypot(w / 2, h / 2), 130 / w)
     return { ...item, box: { w: +(w * s).toFixed(2), h: +(h * s).toFixed(2) } }
@@ -350,7 +353,10 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
             <circle key={slug} cx={cx} cy={cy} r="9" />
           ))}
         </clipPath>
-        {LOGOS.map(({ slug, box, feather = 3 }) => (
+        <clipPath id="hub-logo-clip">
+          <circle r={HUB_R} />
+        </clipPath>
+        {LOGOS.filter(({ logoCover, feather }) => !logoCover && feather !== 0).map(({ slug, box, feather = 3 }) => (
           <g key={slug}>
             <filter id={`feather-blur-${slug}`} filterUnits="userSpaceOnUse" x={-HUB_R} y={-HUB_R} width={HUB_R * 2} height={HUB_R * 2}>
               <feGaussianBlur stdDeviation={feather * 0.8} />
@@ -472,7 +478,7 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
 
           {LOGOS.map((item) => (
             <g key={item.slug} className={fade} style={{ opacity: active === item.slug ? 1 : 0 }}>
-              {/* Plate in the logo's own background colour, edges feathered into it */}
+              {/* A matching plate frames contained logos. */}
               <circle r={HUB_R} fill={item.plate} />
               <image
                 href={asset(item.logo)}
@@ -480,7 +486,9 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
                 y={-item.box.h / 2}
                 width={item.box.w}
                 height={item.box.h}
-                mask={`url(#feather-${item.slug})`}
+                preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
+                clipPath={item.logoCover ? 'url(#hub-logo-clip)' : undefined}
+                mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
               />
             </g>
           ))}
@@ -585,7 +593,8 @@ function GearBackdrop({ inspect }) {
 // that it keeps the last tooth read. It only describes: the teeth navigate.
 function Readout({ item }) {
   // No artifact image on file (Honda, Marion): show the logo on its own plate.
-  const [src, alt, light] = item ? item.preview || [item.logo, `${item.label} logo`] : []
+  const [src, alt, light] = item ? item.preview || [item.logo, item.logoAlt || `${item.label} logo`] : []
+  const containLogo = !item?.preview && !item?.logoCover
 
   return (
     <div className="h-[11.5rem] overflow-hidden border border-white/10 bg-panel/95 px-4 py-4 sm:px-5" data-readout={item?.slug ?? 'prompt'}>
@@ -597,7 +606,7 @@ function Readout({ item }) {
             alt={alt}
             style={item.preview ? undefined : { backgroundColor: item.plate }}
             className={`aspect-square w-full border border-white/10 ${
-              !item.preview ? 'object-contain p-2' : light ? 'bg-[#F4F6F8] object-contain p-1' : 'object-cover'
+              containLogo ? 'object-contain p-2' : light ? 'bg-[#F4F6F8] object-contain p-1' : 'object-cover'
             }`}
           />
           <div className="flex min-w-0 flex-col">
