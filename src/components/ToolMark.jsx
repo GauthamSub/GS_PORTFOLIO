@@ -27,9 +27,9 @@ export default function ToolMark({ id, size = 40, className = '' }) {
   if (logo && !failed) {
     const px = Math.round(size * logo.scale)
     return (
-      <span aria-hidden="true" style={box} className={`inline-flex shrink-0 items-center justify-center ${className}`}>
+      <span aria-hidden="true" style={box} className={`logo-interaction inline-flex shrink-0 items-center justify-center ${className}`}>
         <img src={`/assets/tool-logos/${logo.file}`} alt="" width={px} height={px} loading="lazy" decoding="async" draggable="false"
-          onError={() => setFailed(true)} style={{ width: px, height: px }} className="object-contain" />
+          onError={() => setFailed(true)} style={{ width: px, height: px }} className="logo-motion object-contain" />
       </span>
     )
   }
@@ -38,8 +38,8 @@ export default function ToolMark({ id, size = 40, className = '' }) {
   const text = wordmarks[id] || id.toUpperCase()
   return (
     <span aria-hidden="true" style={{ height: size, minWidth: size, fontSize: text.length > 4 ? 10.5 : 16 }}
-      className={`inline-flex shrink-0 items-center justify-center rounded-md bg-white/[0.07] px-2 font-sans font-bold tracking-[0.05em] text-ti-50 ring-1 ring-white/10 ${className}`}>
-      {text}
+      className={`logo-interaction inline-flex shrink-0 items-center justify-center ${className}`}>
+      <span className="logo-motion inline-flex h-full w-full items-center justify-center rounded-md bg-white/[0.07] px-2 font-sans font-bold tracking-[0.05em] text-ti-50 ring-1 ring-white/10">{text}</span>
     </span>
   )
 }

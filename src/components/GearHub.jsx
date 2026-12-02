@@ -467,7 +467,7 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
 
         {/* Hub: bore and keyway at rest, logo plate when a tooth is active */}
         <g pointerEvents="none">
-          <g className={fade} style={{ opacity: activeItem ? 0 : 1 }}>
+          <g className={`${fade} motion-reduce:transition-none`} style={{ opacity: activeItem ? 0 : 1 }}>
             <path d={BORE} fill={WALL} />
             <g clipPath="url(#bore-clip)">
               <path d={BORE} fill={VOID} className="gear-plane" style={shift(depth)} />
@@ -477,19 +477,20 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
           </g>
 
           {LOGOS.map((item) => (
-            <g key={item.slug} className={fade} style={{ opacity: active === item.slug ? 1 : 0 }}>
+            <g key={item.slug} className="hub-logo" data-logo-active={active === item.slug}>
               {/* A matching plate frames contained logos. */}
               <circle r={HUB_R} fill={item.plate} />
-              <image
-                href={asset(item.logo)}
-                x={-item.box.w / 2}
-                y={-item.box.h / 2}
-                width={item.box.w}
-                height={item.box.h}
-                preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
-                clipPath={item.logoCover ? 'url(#hub-logo-clip)' : undefined}
-                mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
-              />
+              <g clipPath={item.logoCover ? 'url(#hub-logo-clip)' : undefined}>
+                <image
+                  href={asset(item.logo)}
+                  x={-item.box.w / 2}
+                  y={-item.box.h / 2}
+                  width={item.box.w}
+                  height={item.box.h}
+                  preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
+                  mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
+                />
+              </g>
             </g>
           ))}
           <circle
@@ -497,21 +498,23 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
             fill="none"
             stroke={CYAN}
             strokeWidth="1.5"
-            className={fade}
+            className={`${fade} motion-reduce:transition-none`}
             style={{ opacity: activeItem ? 0.9 : 0 }}
           />
-          <text
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize="15"
-            fontWeight="600"
-            letterSpacing="0.1em"
-            fill="url(#ti-text)"
-            className={`font-mono ${fade}`}
-            style={{ opacity: activeItem && !hasLogo ? 1 : 0 }}
-          >
-            {activeItem && !hasLogo ? activeItem.label.toUpperCase() : ''}
-          </text>
+          {activeItem && !hasLogo && (
+            <text
+              key={activeItem.slug}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="15"
+              fontWeight="600"
+              letterSpacing="0.1em"
+              fill="url(#ti-text)"
+              className="logo-arrival font-mono"
+            >
+              {activeItem.label.toUpperCase()}
+            </text>
+          )}
         </g>
       </g>
 
@@ -601,15 +604,16 @@ function Readout({ item }) {
     <div className="h-[11.5rem] overflow-hidden border border-white/10 bg-panel/95 px-4 py-4 sm:px-5" data-readout={item?.slug ?? 'prompt'}>
       {item ? (
         <div className="grid h-full grid-cols-[5.5rem_minmax(0,1fr)] gap-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
-          <img
-            key={src}
-            src={asset(thumbnail(src))}
-            alt={alt}
-            style={{ backgroundColor: item.logo ? item.plate : undefined, rotate: rotation }}
-            className={`aspect-square w-full rounded-md border border-white/10 ${
-              containLogo ? 'object-contain p-2' : 'object-cover'
-            }`}
-          />
+          <div key={src} className="logo-interaction logo-arrival self-start">
+            <img
+              src={asset(thumbnail(src))}
+              alt={alt}
+              style={{ backgroundColor: item.logo ? item.plate : undefined, rotate: rotation }}
+              className={`logo-motion aspect-square w-full rounded-md border border-white/10 ${
+                containLogo ? 'object-contain p-2' : 'object-cover'
+              }`}
+            />
+          </div>
           <div className="flex min-w-0 flex-col">
             <p className="relative self-start text-xl font-medium tracking-[-0.01em]">
               <span className="text-titanium">{item.label}</span>

@@ -114,14 +114,14 @@ export default function ProjectLayout({ project, contribution, status, result, t
           {project.logo && (
             <div
               style={{ backgroundColor: project.plate }}
-              className={`hidden h-24 shrink-0 items-center rounded-sm sm:flex ${
+              className={`logo-interaction hidden h-24 shrink-0 items-center rounded-sm sm:flex ${
                 project.logoCover ? 'w-44 overflow-hidden' : 'px-6 py-4'
               }`}
             >
               <img
                 src={asset(thumbnail(project.logo))}
                 alt={project.logoAlt || `${project.label} logo`}
-                className={project.logoCover ? 'h-full w-full scale-[1.4] object-cover' : 'max-h-full max-w-[11rem] object-contain'}
+                className={`logo-motion ${project.logoCover ? 'h-full w-full scale-[1.4] object-cover' : 'max-h-full max-w-[11rem] object-contain'}`}
               />
             </div>
           )}

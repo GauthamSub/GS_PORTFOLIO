@@ -58,9 +58,9 @@ export default function RootLayout() {
         <Link
           to="/"
           aria-label="Gautham Subramanian, home"
-          className="fixed left-[84px] top-4 z-40 block h-14 w-14 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hud"
+          className="logo-interaction fixed left-[84px] top-4 z-40 block h-14 w-14 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hud"
         >
-          <BrandMark className="h-full w-full drop-shadow-[0_1px_3px_rgba(5,8,15,0.25)]" />
+          <BrandMark className="logo-motion h-full w-full drop-shadow-[0_1px_3px_rgba(5,8,15,0.25)]" />
         </Link>
         <NavMenu hud={hud} />
         <Outlet context={{ hud }} />
