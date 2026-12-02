@@ -284,6 +284,38 @@ function Reticle({ index }) {
   )
 }
 
+function HondaHubArtwork({ item }) {
+  const height = item.box.h
+  const width = height * item.logoSize[0] / item.logoSize[1]
+  const isWhite = '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 12 0 0 -6.6'
+
+  return (
+    <>
+      <defs>
+        <image id="honda-hub-source" href={asset(item.logo)} x={-width / 2} y={-height / 2} width={width} height={height} />
+        <filter id="honda-hub-sky" colorInterpolationFilters="sRGB">
+          {/* Replace a feathered area around the H with dusk sampled on both
+              sides at the same height, leaving no silhouette before the reveal. */}
+          <feFlood x="-50" y="-43" width="100" height="86" floodColor="white" />
+          <feGaussianBlur x="-70" y="-63" width="140" height="126" stdDeviation="6" result="patch-mask" />
+          <feOffset in="SourceGraphic" dx="100" result="left-sky" />
+          <feOffset in="SourceGraphic" dx="-100" result="right-sky" />
+          <feComposite in="left-sky" in2="right-sky" operator="arithmetic" k2="0.5" k3="0.5" />
+          <feComposite in2="patch-mask" operator="in" />
+          <feComposite in2="SourceGraphic" operator="over" />
+        </filter>
+        <filter id="honda-hub-mark" colorInterpolationFilters="sRGB">
+          <feColorMatrix values={isWhite} />
+        </filter>
+      </defs>
+      <use href="#honda-hub-source" filter="url(#honda-hub-sky)" data-honda-hub-sky />
+      <g className="honda-hub-mark">
+        <use href="#honda-hub-source" filter="url(#honda-hub-mark)" />
+      </g>
+    </>
+  )
+}
+
 function GearSvg({ active, current, onHover, toothRefs, inspect }) {
   const activeItem = experiences.find((item) => item.slug === active)
   const hasLogo = Boolean(activeItem?.logo)
@@ -477,19 +509,22 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
           </g>
 
           {LOGOS.map((item) => (
-            <g key={item.slug} className="hub-logo" data-logo-active={active === item.slug}>
+            <g key={item.slug} className={`hub-logo${item.slug === 'honda' ? ' hub-logo--honda' : ''}`} data-logo-active={active === item.slug}>
               {/* A matching plate frames contained logos. */}
               <circle r={HUB_R} fill={item.plate} />
               <g clipPath={item.logoCover ? 'url(#hub-logo-clip)' : undefined}>
-                <image
-                  href={asset(item.logo)}
-                  x={-item.box.w / 2}
-                  y={-item.box.h / 2}
-                  width={item.box.w}
-                  height={item.box.h}
-                  preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
-                  mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
-                />
+                {item.slug === 'honda' ? <HondaHubArtwork item={item} /> : (
+                  <image
+                    className="hub-logo-art"
+                    href={asset(item.logo)}
+                    x={-item.box.w / 2}
+                    y={-item.box.h / 2}
+                    width={item.box.w}
+                    height={item.box.h}
+                    preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
+                    mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
+                  />
+                )}
               </g>
             </g>
           ))}
