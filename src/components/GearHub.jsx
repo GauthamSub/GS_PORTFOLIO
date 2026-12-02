@@ -309,9 +309,7 @@ function HondaHubArtwork({ item }) {
         </filter>
       </defs>
       <use href="#honda-hub-source" filter="url(#honda-hub-sky)" data-honda-hub-sky />
-      <g className="honda-hub-mark">
-        <use href="#honda-hub-source" filter="url(#honda-hub-mark)" />
-      </g>
+      <use href="#honda-hub-source" filter="url(#honda-hub-mark)" className="hub-logo-art" />
     </>
   )
 }
@@ -388,6 +386,13 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
         <clipPath id="hub-logo-clip">
           <circle r={HUB_R} />
         </clipPath>
+        <radialGradient id="hub-logo-aura">
+          <stop offset=".70" stopColor={CYAN} stopOpacity="0" />
+          <stop offset=".77" stopColor={CYAN} stopOpacity=".14" />
+          <stop offset=".80" stopColor={CYAN} stopOpacity=".46" />
+          <stop offset=".87" stopColor={CYAN} stopOpacity=".17" />
+          <stop offset="1" stopColor={CYAN} stopOpacity="0" />
+        </radialGradient>
         {LOGOS.filter(({ logoCover, feather }) => !logoCover && feather !== 0).map(({ slug, box, feather = 3 }) => (
           <g key={slug}>
             <filter id={`feather-blur-${slug}`} filterUnits="userSpaceOnUse" x={-HUB_R} y={-HUB_R} width={HUB_R * 2} height={HUB_R * 2}>
@@ -509,7 +514,7 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
           </g>
 
           {LOGOS.map((item) => (
-            <g key={item.slug} className={`hub-logo${item.slug === 'honda' ? ' hub-logo--honda' : ''}`} data-logo-active={active === item.slug}>
+            <g key={item.slug} className="hub-logo" data-logo-active={active === item.slug}>
               {/* A matching plate frames contained logos. */}
               <circle r={HUB_R} fill={item.plate} />
               <g clipPath={item.logoCover ? 'url(#hub-logo-clip)' : undefined}>
@@ -528,6 +533,7 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
               </g>
             </g>
           ))}
+          <circle r={HUB_R + 20} fill="url(#hub-logo-aura)" className="hub-logo-aura" data-logo-active={hasLogo} />
           <circle
             r={HUB_R}
             fill="none"
