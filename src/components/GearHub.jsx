@@ -284,7 +284,7 @@ function Reticle({ index }) {
   )
 }
 
-function HondaHubArtwork({ item }) {
+function HondaHubArtwork({ item, reveal }) {
   const height = item.box.h
   const width = height * item.logoSize[0] / item.logoSize[1]
   const isWhite = '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 12 0 0 -6.6'
@@ -309,8 +309,77 @@ function HondaHubArtwork({ item }) {
         </filter>
       </defs>
       <use href="#honda-hub-source" filter="url(#honda-hub-sky)" data-honda-hub-sky />
-      <use href="#honda-hub-source" filter="url(#honda-hub-mark)" className="hub-logo-art" />
+      <g mask={reveal}>
+        <use href="#honda-hub-source" filter="url(#honda-hub-mark)" />
+      </g>
     </>
+  )
+}
+
+const revealFeather = 14
+const rollingGear = Array.from({ length: 8 }, (_, tooth) => (
+  [[-0.5, 7], [-0.27, 7], [-0.23, 9], [0.23, 9], [0.27, 7]].map(([offset, radius]) => {
+    const angle = (tooth + offset) * Math.PI / 4
+    return `${(radius * Math.cos(angle)).toFixed(2)},${(radius * Math.sin(angle)).toFixed(2)}`
+  })
+)).flat().join(' ')
+
+function HubLogo({ item, active }) {
+  const isHonda = item.slug === 'honda'
+  const rolls = item.slug === 'gearlab'
+  const rises = isHonda || item.slug === 'marion'
+  // Honda's mark occupies the middle 42 units of the full-bleed sky.
+  const extent = isHonda ? 23 : (rises ? item.box.h : item.box.w) / 2 + 1
+  const start = rolls ? -90 : rises ? extent : -extent
+  const end = rolls ? 90 : rises ? -extent - revealFeather : extent + revealFeather
+  const direction = rises ? 'Y' : 'X'
+  const maskId = `hub-sweep-${item.slug}`
+  const reveal = `url(#${maskId})`
+
+  return (
+    <g className="hub-logo" data-logo-active={active} style={{
+      '--hub-sweep-from': `translate${direction}(${start}px)`,
+      '--hub-sweep-to': `translate${direction}(${end}px)`,
+      '--hub-sweep-time': rolls ? '920ms' : '740ms',
+    }}>
+      <defs>
+        <mask id={maskId} maskUnits="userSpaceOnUse" x={-HUB_R} y={-HUB_R} width={2 * HUB_R} height={2 * HUB_R}>
+          <rect
+            className="hub-logo-sweep"
+            x={rises ? -HUB_R : -2 * HUB_R}
+            y={rises ? 0 : -HUB_R}
+            width={2 * HUB_R}
+            height={2 * HUB_R}
+            fill={`url(#hub-sweep-${rises ? 'up' : 'right'})`}
+          />
+        </mask>
+      </defs>
+      <circle r={HUB_R} fill={item.plate} />
+      <g clipPath="url(#hub-logo-clip)">
+        {isHonda ? <HondaHubArtwork item={item} reveal={reveal} /> : (
+          <g mask={reveal}>
+            <image
+              href={asset(item.logo)}
+              x={-item.box.w / 2}
+              y={-item.box.h / 2}
+              width={item.box.w}
+              height={item.box.h}
+              preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
+              mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
+            />
+          </g>
+        )}
+        {rolls && (
+          <g className="hub-logo-sweep hub-roll-gear">
+            <g className="hub-roll-spin">
+              <polygon points={rollingGear} fill="#0e2936" stroke="#78eaff" strokeWidth="1.1" strokeLinejoin="round" />
+              <circle r="4.5" fill="none" stroke="#78eaff" strokeOpacity=".55" strokeWidth=".65" />
+              <circle r="2.2" fill="#78eaff" />
+            </g>
+          </g>
+        )}
+      </g>
+    </g>
   )
 }
 
@@ -386,6 +455,14 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
         <clipPath id="hub-logo-clip">
           <circle r={HUB_R} />
         </clipPath>
+        <linearGradient id="hub-sweep-right" gradientUnits="userSpaceOnUse" x1={-revealFeather} y1="0" x2="0" y2="0">
+          <stop stopColor="white" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="hub-sweep-up" gradientUnits="userSpaceOnUse" x1="0" y1={revealFeather} x2="0" y2="0">
+          <stop stopColor="white" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
+        </linearGradient>
         <radialGradient id="hub-logo-aura">
           <stop offset=".70" stopColor={CYAN} stopOpacity="0" />
           <stop offset=".77" stopColor={CYAN} stopOpacity=".14" />
@@ -514,24 +591,7 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
           </g>
 
           {LOGOS.map((item) => (
-            <g key={item.slug} className="hub-logo" data-logo-active={active === item.slug}>
-              {/* A matching plate frames contained logos. */}
-              <circle r={HUB_R} fill={item.plate} />
-              <g clipPath={item.logoCover ? 'url(#hub-logo-clip)' : undefined}>
-                {item.slug === 'honda' ? <HondaHubArtwork item={item} /> : (
-                  <image
-                    className="hub-logo-art"
-                    href={asset(item.logo)}
-                    x={-item.box.w / 2}
-                    y={-item.box.h / 2}
-                    width={item.box.w}
-                    height={item.box.h}
-                    preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
-                    mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
-                  />
-                )}
-              </g>
-            </g>
+            <HubLogo key={item.slug} item={item} active={active === item.slug} />
           ))}
           <circle r={HUB_R + 20} fill="url(#hub-logo-aura)" className="hub-logo-aura" data-logo-active={hasLogo} />
           <circle

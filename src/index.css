@@ -116,26 +116,48 @@ dialog.lightbox[open] {
   box-decoration-break: clone;
 }
 
-/* Crossfade the plates first. The mark and its rim light brighten in place. */
+/* The plate stays fixed while a soft mask reveals the mark. Hold the mask on
+   exit until the plate fades, so the reveal never runs backward. */
 .hub-logo,
-.hub-logo-art,
 .hub-logo-aura {
   opacity: 0;
 }
 .hub-logo[data-logo-active='true'],
-.hub-logo[data-logo-active='true'] .hub-logo-art,
 .hub-logo-aura[data-logo-active='true'] {
   opacity: 1;
+}
+.hub-logo-sweep {
+  transform: var(--hub-sweep-from);
+}
+.hub-logo[data-logo-active='true'] .hub-logo-sweep {
+  transform: var(--hub-sweep-to);
+}
+.hub-roll-gear {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .hub-logo,
-  .hub-logo-art,
   .hub-logo-aura {
     transition: opacity 160ms ease-out;
   }
-  .hub-logo[data-logo-active='true'] .hub-logo-art {
-    transition: opacity 680ms ease-out 160ms;
+  .hub-logo-sweep,
+  .hub-roll-spin {
+    transition: transform 0s 160ms;
+  }
+  .hub-logo[data-logo-active='true'] :is(.hub-logo-sweep, .hub-roll-spin) {
+    transition: transform var(--hub-sweep-time) cubic-bezier(0.25, 0.65, 0.3, 1) 160ms;
+  }
+  .hub-roll-gear {
+    display: inline;
+  }
+  .hub-roll-spin {
+    transform: rotate(0deg);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .hub-logo[data-logo-active='true'] .hub-roll-spin {
+    transform: rotate(1280deg);
   }
   .hub-logo-aura[data-logo-active='true'] {
     transition: opacity 680ms ease-out 80ms;
