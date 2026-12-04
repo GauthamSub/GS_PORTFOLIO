@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { AnimatePresence, motion, useInView } from 'framer-motion'
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
 import { asset, experiences, workLinks } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
 import { GEAR, REF, TOOTH, baseR, rootR, tipR, toothAngle } from '../lib/gear.js'
@@ -284,35 +284,47 @@ function Reticle({ index }) {
   )
 }
 
-function HondaHubArtwork({ item, reveal }) {
-  const height = item.box.h
-  const width = height * item.logoSize[0] / item.logoSize[1]
-  const isWhite = '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 12 0 0 -6.6'
+const hondaReveal = '/assets/experience-logos/honda-reveal'
 
+function startHondaPreview(video) {
+  if (!video) return
+  // Some browsers skip native autoplay inside an SVG foreignObject.
+  video.play().catch(() => {
+    if (video.isConnected) video.poster = asset(`${hondaReveal}-still.webp`)
+  })
+}
+
+// Mount the silent clip on activation so each hover or focus starts it anew.
+// It ends on the completed mark. The still also covers reduced motion.
+function HondaPreview({ play, showMark = true }) {
+  const start = asset(`${hondaReveal}-start.webp`)
+  const framing = 'block size-full scale-[1.12] object-cover'
+  return play ? (
+    <video
+      ref={startHondaPreview}
+      src={asset(`${hondaReveal}.mp4`)}
+      poster={start}
+      autoPlay
+      muted
+      playsInline
+      aria-hidden="true"
+      className={framing}
+    />
+  ) : (
+    <img src={showMark ? asset(`${hondaReveal}-still.webp`) : start} alt="" className={framing} />
+  )
+}
+
+function HondaHubArtwork({ item, active, play }) {
   return (
-    <>
-      <defs>
-        <image id="honda-hub-source" href={asset(item.logo)} x={-width / 2} y={-height / 2} width={width} height={height} />
-        <filter id="honda-hub-sky" colorInterpolationFilters="sRGB">
-          {/* Replace a feathered area around the H with dusk sampled on both
-              sides at the same height, leaving no silhouette before the reveal. */}
-          <feFlood x="-50" y="-43" width="100" height="86" floodColor="white" />
-          <feGaussianBlur x="-70" y="-63" width="140" height="126" stdDeviation="6" result="patch-mask" />
-          <feOffset in="SourceGraphic" dx="100" result="left-sky" />
-          <feOffset in="SourceGraphic" dx="-100" result="right-sky" />
-          <feComposite in="left-sky" in2="right-sky" operator="arithmetic" k2="0.5" k3="0.5" />
-          <feComposite in2="patch-mask" operator="in" />
-          <feComposite in2="SourceGraphic" operator="over" />
-        </filter>
-        <filter id="honda-hub-mark" colorInterpolationFilters="sRGB">
-          <feColorMatrix values={isWhite} />
-        </filter>
-      </defs>
-      <use href="#honda-hub-source" filter="url(#honda-hub-sky)" data-honda-hub-sky />
-      <g mask={reveal}>
-        <use href="#honda-hub-source" filter="url(#honda-hub-mark)" />
-      </g>
-    </>
+    <g className="hub-logo" data-logo-active={active}>
+      <circle r={HUB_R} fill={item.plate} />
+      <foreignObject x={-HUB_R} y={-HUB_R} width={2 * HUB_R} height={2 * HUB_R} clipPath="url(#hub-logo-clip)" aria-hidden="true">
+        <div className="size-full overflow-hidden">
+          <HondaPreview play={play} showMark={active} />
+        </div>
+      </foreignObject>
+    </g>
   )
 }
 
@@ -325,11 +337,9 @@ const rollingGear = Array.from({ length: 8 }, (_, tooth) => (
 )).flat().join(' ')
 
 function HubLogo({ item, active }) {
-  const isHonda = item.slug === 'honda'
   const rolls = item.slug === 'gearlab'
-  const rises = isHonda || item.slug === 'marion'
-  // Honda's mark occupies the middle 42 units of the full-bleed sky.
-  const extent = isHonda ? 23 : (rises ? item.box.h : item.box.w) / 2 + 1
+  const rises = item.slug === 'marion'
+  const extent = (rises ? item.box.h : item.box.w) / 2 + 1
   const start = rolls ? -90 : rises ? extent : -extent
   const end = rolls ? 90 : rises ? -extent - revealFeather : extent + revealFeather
   const direction = rises ? 'Y' : 'X'
@@ -356,19 +366,17 @@ function HubLogo({ item, active }) {
       </defs>
       <circle r={HUB_R} fill={item.plate} />
       <g clipPath="url(#hub-logo-clip)">
-        {isHonda ? <HondaHubArtwork item={item} reveal={reveal} /> : (
-          <g mask={reveal}>
-            <image
-              href={asset(item.logo)}
-              x={-item.box.w / 2}
-              y={-item.box.h / 2}
-              width={item.box.w}
-              height={item.box.h}
-              preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
-              mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
-            />
-          </g>
-        )}
+        <g mask={reveal}>
+          <image
+            href={asset(item.logo)}
+            x={-item.box.w / 2}
+            y={-item.box.h / 2}
+            width={item.box.w}
+            height={item.box.h}
+            preserveAspectRatio={item.logoCover ? 'xMidYMid slice' : undefined}
+            mask={!item.logoCover && item.feather !== 0 ? `url(#feather-${item.slug})` : undefined}
+          />
+        </g>
         {rolls && (
           <g className="hub-logo-sweep hub-roll-gear">
             <g className="hub-roll-spin">
@@ -383,7 +391,7 @@ function HubLogo({ item, active }) {
   )
 }
 
-function GearSvg({ active, current, onHover, toothRefs, inspect }) {
+function GearSvg({ active, current, onHover, toothRefs, inspect, playHonda }) {
   const activeItem = experiences.find((item) => item.slug === active)
   const hasLogo = Boolean(activeItem?.logo)
   // Gear-plane units. The tilt squashes them, so divide to keep screen height.
@@ -590,7 +598,9 @@ function GearSvg({ active, current, onHover, toothRefs, inspect }) {
             <path d="M -6 0 H 6 M 0 -6 V 6" stroke={CYAN} strokeOpacity="0.7" strokeWidth="0.75" />
           </g>
 
-          {LOGOS.map((item) => (
+          {LOGOS.map((item) => item.slug === 'honda' ? (
+            <HondaHubArtwork key={item.slug} item={item} active={active === item.slug} play={playHonda} />
+          ) : (
             <HubLogo key={item.slug} item={item} active={active === item.slug} />
           ))}
           <circle r={HUB_R + 20} fill="url(#hub-logo-aura)" className="hub-logo-aura" data-logo-active={hasLogo} />
@@ -695,7 +705,7 @@ function GearBackdrop({ inspect }) {
 // Project introduction beside the gear. Fixed height, so moving between teeth
 // never shifts the layout. Before any tooth is read it shows the prompt; after
 // that it keeps the last tooth read. It only describes: the teeth navigate.
-function Readout({ item }) {
+function Readout({ item, playHonda }) {
   const [src, alt, rotation] = item?.logo
     ? [item.logo, item.logoAlt || `${item.label} logo`]
     : item?.preview ?? []
@@ -706,14 +716,20 @@ function Readout({ item }) {
       {item ? (
         <div className="grid h-full grid-cols-[5.5rem_minmax(0,1fr)] gap-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
           <div key={src} className="logo-interaction logo-arrival self-start">
-            <img
-              src={asset(thumbnail(src))}
-              alt={alt}
-              style={{ backgroundColor: item.logo ? item.plate : undefined, rotate: rotation }}
-              className={`logo-motion aspect-square w-full rounded-md border border-white/10 ${
-                containLogo ? 'object-contain p-2' : 'object-cover'
-              }`}
-            />
+            {item.slug === 'honda' ? (
+              <div className="logo-motion aspect-square w-full overflow-hidden rounded-md border border-white/10" style={{ backgroundColor: item.plate }}>
+                <HondaPreview play={playHonda} />
+              </div>
+            ) : (
+              <img
+                src={asset(thumbnail(src))}
+                alt={alt}
+                style={{ backgroundColor: item.logo ? item.plate : undefined, rotate: rotation }}
+                className={`logo-motion aspect-square w-full rounded-md border border-white/10 ${
+                  containLogo ? 'object-contain p-2' : 'object-cover'
+                }`}
+              />
+            )}
           </div>
           <div className="flex min-w-0 flex-col">
             <p className="relative self-start text-xl font-medium tracking-[-0.01em]">
@@ -764,9 +780,11 @@ export default function GearHub() {
   const [view, setView] = useState('gear')
   const [inspect, setInspect] = useState(false)
   const toothRefs = useRef({})
+  const reduceMotion = useReducedMotion()
 
   const current = hover ?? reading
   const item = experiences.find((entry) => entry.slug === current)
+  const playHonda = hover === 'honda' && !reduceMotion
 
   const preview = (slug) => {
     setHover(slug)
@@ -835,7 +853,7 @@ export default function GearHub() {
 
         <div data-gear-frame onKeyDown={stepTooth} className="relative isolate mx-auto w-full max-w-[min(40rem,78svh)]">
           <GearBackdrop inspect={inspect} />
-          <GearSvg active={hover} current={current} onHover={preview} toothRefs={toothRefs} inspect={inspect} />
+          <GearSvg active={hover} current={current} onHover={preview} toothRefs={toothRefs} inspect={inspect} playHonda={playHonda} />
           <ul
             aria-hidden={!inspect}
             aria-label="Gear features"
@@ -888,7 +906,7 @@ export default function GearHub() {
       </div>
 
       <div className={`lg:col-start-1 lg:row-start-1 lg:self-end ${onlyIn('gear')}`}>
-        <Readout item={item} />
+        <Readout item={item} playHonda={playHonda} />
       </div>
 
       {/* Opaque plate: the page's hex weave stops behind the list */}
