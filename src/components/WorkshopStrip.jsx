@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 import { asset } from '../data/experiences.js'
+import { airMotor } from '../data/machineShop.js'
 import { thumbnail } from '../data/media.js'
 
 const builds = [
   { title: 'Deadbolt cutaway', image: '/assets/deadbolt/deadbolt-subassembly.png', alt: 'Dimensioned deadbolt subassembly drawing', decision: 'Review the plate, dial and deadbolt separately; the drawings leave the mating geometry undefined.', path: '/misc#lock', action: 'Inspect the lock' },
   { title: 'LEGO Mars Rover', image: '/assets/Mars Rover.png', alt: 'LEGO Mindstorms rover coursework poster', decision: 'Use a custom claw to handle the rover’s mission tasks.', path: '/misc#lego-rover', action: 'See the rover coursework' },
   // Photo card: dark frame and cover crop instead of the light drawing matte.
-  { title: 'ME2900 Air Motor', image: '/assets/machine-shop-me2900/previews/IMG_8644.webp', alt: 'Machined air motor components on a workbench', decision: 'Four machined air motor components, annotated by visible geometry; assembly pending.', path: '/workshop/air-motor', action: 'Inspect the machined parts', photo: true, position: '50% 55%' },
+  { title: airMotor.label, image: airMotor.video.poster, alt: airMotor.video.posterAlt, decision: 'Four machined parts and a bench run of the assembled radial motor.', path: `${airMotor.path}#run`, action: 'Watch the air motor run', photo: true },
 ]
 
 export default function WorkshopStrip() {

@@ -3,12 +3,12 @@ import MachineShopInspector from '../components/MachineShopInspector.jsx'
 import MediaGallery from '../components/MediaGallery.jsx'
 import Explorer from '../components/Explorer.jsx'
 import { airMotor, gallery, parts, traveler } from '../data/machineShop.js'
-import { experiences } from '../data/experiences.js'
+import { asset, experiences } from '../data/experiences.js'
 
 // Another ME 2900 project.
 const parksense = experiences.find((item) => item.slug === 'parksense')
 
-const STATE = { done: ['Done', 'text-white'], pending: ['Pending', 'text-amber-200'], none: ['No record', 'text-ti-400'] }
+const STATE = { done: ['Done', 'text-white'], none: ['No record', 'text-ti-400'] }
 
 // Process flow for the set, then each part's visible geometry and what the
 // geometry does and does not tell us about how it was made.
@@ -58,8 +58,39 @@ function Traveler() {
   )
 }
 
-// Workshop subpage, outside the gear-hub sequence. airMotor.video stays null
-// until a real assembly / run recording exists; no player renders before then.
+function RunVideo({ video }) {
+  return (
+    <section id="run" aria-labelledby="air-motor-run" className={anchorOffset}>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <h2 id="air-motor-run" className="text-2xl text-white">Air motor bench run</h2>
+        <span className="font-mono text-xs text-ti-400">{video.duration} s · Shop footage</span>
+      </div>
+      <figure className="grid gap-5 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={asset(video.poster)}
+          width={video.width}
+          height={video.height}
+          aria-labelledby="air-motor-run"
+          aria-describedby="air-motor-run-caption"
+          className="block h-auto w-full rounded-sm border border-white/15 bg-obsidian"
+        >
+          <source src={asset(video.src)} type="video/mp4" />
+          <track kind="captions" src={asset(video.captions)} srcLang="en" label="English" />
+        </video>
+        <figcaption className="border-t border-white/15 pt-4 text-sm leading-relaxed text-ti-300">
+          <p id="air-motor-run-caption">The flywheel spins at the center of the assembled radial motor. My engraved block is on the left.</p>
+          <a href={asset(video.src)} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-11 items-center text-hud underline underline-offset-4">
+            Open video (MP4) ↗
+          </a>
+        </figcaption>
+      </figure>
+    </section>
+  )
+}
+
 export default function AirMotorPage() {
   return (
     <ProjectLayout
@@ -68,12 +99,14 @@ export default function AirMotorPage() {
       status={airMotor.status}
       back={{ to: '/misc#air-motor', label: 'Workshop' }}
       next={parksense}
-      primaryArtifact={
-        <section id="inspector" aria-label="Component inspector" className={anchorOffset}>
-          <MachineShopInspector />
-        </section>
-      }
+      anchors={[["run", "Run video"], ["inspector", "Parts"], ["traveler", "Traveler"], ["photos", "Photos"]]}
+      primaryArtifact={<RunVideo video={airMotor.video} />}
     >
+      <section id="inspector" aria-labelledby="air-motor-inspector" className={`mb-12 ${anchorOffset}`}>
+        <h2 id="air-motor-inspector" className="mb-5 text-2xl text-white">Machined components</h2>
+        <MachineShopInspector />
+      </section>
+
       <Explorer id="traveler" title="Manufacturing traveler" kind="Recorded scope only" className="mb-12 mt-0">
         <Traveler />
       </Explorer>

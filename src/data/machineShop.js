@@ -17,10 +17,16 @@ export const airMotor = {
   tools: 'Mills · Lathes · Hand files · CNC',
   domain: 'Coursework · machining',
   contribution: 'Fabricated these air motor components in the ME 2900 shop using mills, lathes, hand files and CNC equipment.',
-  status: 'Components fabricated; assembly and run video pending',
-  // Set to { src, poster, captions } once the assembly / run recording exists.
-  // Nothing renders while it is null.
-  video: null,
+  status: 'Assembled and run in the shop',
+  video: {
+    src: `${dir}/air-motor-run.mp4`,
+    poster: `${dir}/air-motor-run.webp`,
+    posterAlt: 'Assembled radial air motor with a spinning flywheel',
+    captions: `${dir}/air-motor-run.vtt`,
+    width: 1080,
+    height: 998,
+    duration: 14,
+  },
 }
 
 export const parts = [
@@ -102,14 +108,14 @@ export const views = [
     { block: [0.41, 0.76], plate: [0.41, 0.47], cylinder: [0.45, 0.28], link: [0.65, 0.46] }),
 ]
 
-// ME 2900 design–build–test, as far as the record goes. `state`: done, pending,
-// or none (no record). Equipment is user-confirmed for the set, not per part.
+// ME 2900 design–build–test, as far as the record goes. `state`: done or none
+// (no record). Equipment is user-confirmed for the set, not per part.
 export const traveler = [
   { stage: 'Drawings', state: 'none', note: 'Part drawings are not published here.' },
   { stage: 'Fabrication', state: 'done', note: 'All four components machined in the ME 2900 shop. Equipment used across the set: mills, lathes, hand files and CNC.' },
   { stage: 'Inspection', state: 'none', note: 'No dimensions, tolerances or measurements are recorded.' },
-  { stage: 'Assembly', state: 'pending', note: 'Not yet assembled; fit between parts is unverified.' },
-  { stage: 'Run test + video', state: 'pending', note: 'The assembly and run video will be added once recorded.' },
+  { stage: 'Assembly', state: 'done', note: 'The run video shows the engraved blocks mounted around the central flywheel.' },
+  { stage: 'Bench run', state: 'done', note: 'The video shows the assembled motor turning continuously during the recorded excerpt.' },
 ]
 
 export const viewLabels = { IMG_8644: 'Front overview', IMG_8647: 'Bore-side view' }

@@ -3,6 +3,7 @@ import ProjectLayout from '../components/ProjectLayout.jsx'
 import DeadboltInspector from '../components/DeadboltInspector.jsx'
 import { asset, misc } from '../data/experiences.js'
 import { caseStudies } from '../data/projectDetails.js'
+import { airMotor } from '../data/machineShop.js'
 import { thumbnail } from '../data/media.js'
 
 // Compact entries: one artifact, one engineering decision, one link.
@@ -10,10 +11,9 @@ const entries = [
   {
     id: 'air-motor',
     title: 'ME2900 Air Motor — Machining', scope: 'ME 2900 · Fabrication',
-    decision: 'Four air motor components machined in the ME 2900 shop, annotated by their visible geometry; assembly pending.',
-    image: '/assets/machine-shop-me2900/previews/IMG_8644.webp', alt: 'Machined air motor components: engraved block, square plate, slotted part and link',
-    position: '50% 55%',
-    path: '/workshop/air-motor', linkLabel: 'Inspect the machined parts',
+    decision: 'Four parts machined in the ME 2900 shop, with a bench video of the assembled air motor running.',
+    image: airMotor.video.poster, alt: airMotor.video.posterAlt,
+    path: `${airMotor.path}#run`, linkLabel: 'Watch the air motor run',
   },
   {
     id: 'lego-rover',
