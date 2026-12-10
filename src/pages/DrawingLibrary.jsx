@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import ProjectLayout from '../components/ProjectLayout.jsx'
 import { asset } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
-import { control } from '../lib/controls.js'
 
 const coursework = '/assets/all finished engineering stuff/'
 const park = '/assets/Parksense stuff/'
@@ -69,14 +68,24 @@ export default function DrawingLibrary() {
   const lockSet = lockOrder.map((title) => visible.find((item) => item.title === title)).filter(Boolean)
   const controls = (
     <section aria-label="Drawing search and filters">
-      <label htmlFor="drawing-search" className="block text-sm text-ti-300">Search drawings and captions</label>
-      <input id="drawing-search" ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try sampling, deadbolt, enclosure…" className="mt-3 min-h-12 w-full border border-white/20 bg-obsidian px-4 text-readout focus:border-hud focus:outline-2 focus:outline-hud" />
-      <div role="group" aria-label="Filter drawings" className="mt-4 flex flex-wrap gap-2">
-        {filters.map((name) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)} className={control(filter === name)}>{name}</button>)}
+      <label htmlFor="drawing-search" className="block text-sm font-medium text-ti-300">Search drawings and captions</label>
+      <input id="drawing-search" ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try sampling, deadbolt, enclosure…" className="glass-focus mt-2 min-h-12 w-full rounded-xl border border-white/15 bg-obsidian px-3.5 text-readout placeholder:text-ti-400/80" />
+      <div role="group" aria-label="Filter drawings" className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-obsidian/65 p-1 min-[375px]:flex min-[375px]:w-fit min-[375px]:flex-wrap">
+        {filters.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={filter === name}
+            onClick={() => setFilter(name)}
+            className="glass-focus min-h-11 cursor-pointer rounded-lg border border-transparent px-2.5 text-sm font-medium text-ti-100 transition-colors hover:bg-white/5 hover:text-hud aria-pressed:border-hud/25 aria-pressed:bg-hud/10 aria-pressed:text-hud sm:px-3"
+          >
+            {name}
+          </button>
+        ))}
       </div>
-      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-4">
         <p className="font-mono text-xs text-ti-400" role="status">{visible.length} of {drawings.length} drawings</p>
-        {filtered && <button type="button" onClick={reset} className={control()}>Reset filters</button>}
+        {filtered && <button type="button" onClick={reset} className="glass-focus inline-flex min-h-11 cursor-pointer items-center rounded-sm text-sm text-hud underline underline-offset-4">Reset filters</button>}
       </div>
     </section>
   )

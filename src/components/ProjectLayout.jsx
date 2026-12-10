@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { asset, experiences, misc } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
 
@@ -17,9 +17,8 @@ import { thumbnail } from '../data/media.js'
 //     <section id="artifact" className={anchorOffset}>…</section>
 //   </ProjectLayout>
 
-// Put this on every anchor target. The menu button and the top band are fixed
-// over the first 6rem (7rem on lg), so a target must stop below them.
-export const anchorOffset = 'scroll-mt-28 lg:scroll-mt-32'
+// Keep jump targets clear of the fixed navigation.
+export const anchorOffset = 'scroll-mt-20'
 
 // Walk order for the Next link: the seven teeth, then the Workshop, then wrap.
 const sequence = [...experiences, { ...misc, label: 'Workshop' }]
@@ -40,7 +39,7 @@ function Facts({ project, status }) {
   if (!cells.length || project.slug === 'drawings') return null
 
   return (
-    <dl aria-label="Project facts" className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-5" data-facts>
+    <dl aria-label="Project facts" className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-8 sm:pt-5" data-facts>
       {cells.map(([term, value]) => (
         <div key={term} className="min-w-0 max-w-full">
           <dt className={label}>{term}</dt>
@@ -91,6 +90,7 @@ function NextLink({ project }) {
 // Pages outside the walk order (Workshop subpages) pass their own `back` link
 // and, optionally, their own `next` project.
 export default function ProjectLayout({ project, contribution, status, result, team, brief, anchors = [], primaryArtifact, indexControls, back = { to: '/#gear-hub', label: 'All work' }, next, children }) {
+  const { hash } = useLocation()
   const position = sequence.findIndex((item) => item.slug === project.slug)
   const following = next ?? (position >= 0 ? sequence[(position + 1) % sequence.length] : null)
 
@@ -137,18 +137,23 @@ export default function ProjectLayout({ project, contribution, status, result, t
           browser moves both the scroll position and the keyboard starting
           point; every target carries a scroll-margin for the fixed header. */}
       {anchors.length > 1 && (
-        <nav aria-label="On this page" className="mt-4">
-          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            {anchors.map(([id, text]) => (
-              <li key={id}>
-                <a
-                  href={`#${id}`}
-                  className="inline-flex min-h-[44px] items-center text-ti-100 underline decoration-white/25 underline-offset-[5px] transition-colors hover:text-hud hover:decoration-hud"
-                >
-                  {text}
-                </a>
-              </li>
-            ))}
+        <nav aria-label="On this page" className="mt-5 max-w-full rounded-xl border border-white/10 bg-obsidian/65 p-1 sm:w-fit">
+          <ul className="grid grid-cols-2 gap-1 text-sm sm:flex sm:flex-wrap">
+            {anchors.map(([id, text]) => {
+              const target = `#${id}`
+              const current = hash === target
+              return (
+                <li key={id}>
+                  <a
+                    href={target}
+                    aria-current={current ? 'location' : undefined}
+                    className={`glass-focus flex min-h-11 items-center rounded-lg border px-2.5 transition-colors sm:px-3 ${current ? 'border-hud/25 bg-hud/10 text-hud' : 'border-transparent text-ti-100 hover:bg-white/5 hover:text-hud'}`}
+                  >
+                    {text}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </nav>
       )}
