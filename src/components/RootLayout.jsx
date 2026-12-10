@@ -1,10 +1,12 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
-import { MotionConfig, motion, useMotionValue, useTransform } from 'framer-motion'
+import { MotionConfig, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
 import NavMenu from './NavMenu.jsx'
 import BrandMark from './BrandMark.jsx'
-import HudBackdrop, { SurfaceLayers } from './HudBackdrop.jsx'
+import HudBackdrop from './HudBackdrop.jsx'
 import RouteMetadata from './RouteMetadata.jsx'
+import GlassDock, { useActiveQuickLink } from './GlassDock.jsx'
+import { GlassFilter } from './LiquidGlass.jsx'
 
 // Every full page load gets the history key "default", so by default all
 // loads in a tab share one saved scroll position, and a saved position beats
@@ -19,7 +21,11 @@ const scrollKey = ({ key, pathname, hash }) =>
 // Home drives it from scroll; every other route sits at 1.
 export default function RootLayout() {
   const { pathname } = useLocation()
+  const activeQuickLink = useActiveQuickLink()
   const hud = useMotionValue(pathname === '/' ? 0 : 1)
+  const [darkNavigation, setDarkNavigation] = useState(() => hud.get() >= 0.5)
+  // Switch the surface and its ink together to keep contrast during the wipe.
+  useMotionValueEvent(hud, 'change', (value) => setDarkNavigation(value >= 0.5))
   // Cool-tinted curve: stays light while hero text is visible, drops through
   // the mid-tones fast, and is already near-obsidian when hub text fades in.
   const backgroundColor = useTransform(
@@ -35,34 +41,22 @@ export default function RootLayout() {
   return (
     <MotionConfig reducedMotion="user">
       <RouteMetadata />
-      {/* --scrollbar-gap is set by NavMenu while the drawer locks page scroll. */}
       <motion.div
         style={{ backgroundColor }}
-        className="relative isolate min-h-svh pr-[var(--scrollbar-gap,0px)]"
+        data-navigation-tone={pathname !== '/' || darkNavigation ? 'dark' : 'light'}
+        className="relative isolate min-h-svh"
       >
+        <GlassFilter />
         <HudBackdrop hud={hud} />
-        {/* Content scrolls under the fixed menu button at most widths. This band,
-            painted in the live page colour, fades text out before it gets there.
-            It carries the same surface layers as the backdrop, sized to the
-            viewport, so the textures run through it with no seam. */}
-        <motion.div
-          aria-hidden="true"
-          style={{ backgroundColor }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-30 h-24 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_70%,transparent)] lg:h-28 lg:[mask-image:linear-gradient(to_bottom,#000_80%,transparent)]"
-        >
-          <div className="absolute inset-x-0 top-0 h-dvh">
-            <SurfaceLayers hud={hud} />
-          </div>
-        </motion.div>
-        {/* GS mark and menu share a 56px height with a 12px gap. */}
         <Link
           to="/"
           aria-label="Gautham Subramanian, home"
-          className="logo-interaction fixed left-[84px] top-4 z-40 block h-14 w-14 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hud"
+          className="glass-focus logo-interaction fixed left-[76px] top-4 z-40 block size-12 rounded-full"
         >
-          <BrandMark className="logo-motion h-full w-full drop-shadow-[0_1px_3px_rgba(5,8,15,0.25)]" />
+          <BrandMark alt="" className="logo-motion h-full w-full drop-shadow-[0_1px_3px_rgba(5,8,15,0.25)]" />
         </Link>
-        <NavMenu hud={hud} />
+        <GlassDock active={activeQuickLink} />
+        <NavMenu activeQuickLink={activeQuickLink} />
         <Outlet context={{ hud }} />
       </motion.div>
       <ScrollRestoration getKey={scrollKey} />
