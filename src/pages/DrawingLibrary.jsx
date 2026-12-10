@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import ProjectLayout from '../components/ProjectLayout.jsx'
+import { GlassLens } from '../components/LiquidGlass.jsx'
 import { asset } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
 
@@ -70,16 +71,17 @@ export default function DrawingLibrary() {
     <section aria-label="Drawing search and filters">
       <label htmlFor="drawing-search" className="block text-sm font-medium text-ti-300">Search drawings and captions</label>
       <input id="drawing-search" ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try sampling, deadbolt, enclosure…" className="glass-focus mt-2 min-h-12 w-full rounded-xl border border-white/15 bg-obsidian px-3.5 text-readout placeholder:text-ti-400/80" />
-      <div role="group" aria-label="Filter drawings" className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-obsidian/65 p-1 min-[375px]:flex min-[375px]:w-fit min-[375px]:flex-wrap">
+      <div role="group" aria-label="Filter drawings" className="glass-surface glass-segmented mt-3 grid grid-cols-2 gap-1 rounded-2xl p-1 min-[375px]:flex min-[375px]:w-fit min-[375px]:flex-wrap">
         {filters.map((name) => (
           <button
             key={name}
             type="button"
             aria-pressed={filter === name}
             onClick={() => setFilter(name)}
-            className="glass-focus min-h-11 cursor-pointer rounded-lg border border-transparent px-2.5 text-sm font-medium text-ti-100 transition-colors hover:bg-white/5 hover:text-hud aria-pressed:border-hud/25 aria-pressed:bg-hud/10 aria-pressed:text-hud sm:px-3"
+            className="glass-choice glass-focus min-h-11 rounded-xl border border-transparent px-2.5 text-sm font-medium sm:px-3"
           >
-            {name}
+            {filter === name && <GlassLens id="drawing-filter-lens" />}
+            <span className="glass-choice-label">{name}</span>
           </button>
         ))}
       </div>

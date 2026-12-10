@@ -5,12 +5,13 @@ import { quickLinks } from './GlassDock.jsx'
 
 const projects = [...experiences, { ...misc, label: 'Workshop' }]
 const action = 'glass-focus glass-drawer-link inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium'
-const projectRow = `${action} w-full justify-between gap-2`
+const projectRow = `${action} glass-project-row w-full justify-between gap-2`
 
 export default function NavMenu({ activeQuickLink }) {
-  const [open, setOpen] = useState(false)
+  const [phase, setPhase] = useState('closed')
   const panel = useRef(null)
   const { key, pathname } = useLocation()
+  const closing = phase === 'closing'
 
   useLayoutEffect(() => {
     if (panel.current.open) panel.current.close()
@@ -18,33 +19,38 @@ export default function NavMenu({ activeQuickLink }) {
 
   const show = () => {
     panel.current.showModal()
-    setOpen(true)
+    setPhase('open')
   }
-  const close = () => panel.current.close()
+  const close = () => setPhase('closing')
 
   return (
-    <>
+    <div className="glass-navigation">
       <button
         type="button"
         aria-label="Open navigation"
         aria-haspopup="dialog"
-        aria-expanded={open}
+        aria-expanded={phase !== 'closed'}
         aria-controls="site-drawer"
         onClick={show}
         className="glass-surface glass-focus glass-trigger fixed left-4 top-4 z-50 grid size-12 cursor-pointer place-items-center rounded-full"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-6">
-          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
+        <MenuGlyph />
       </button>
 
       <dialog
         id="site-drawer"
         ref={panel}
         aria-label="Site navigation"
-        className="glass-surface glass-drawer"
+        className="glass-drawer"
         data-navigation-tone="dark"
-        onClose={(event) => setOpen(event.currentTarget.open)}
+        data-phase={phase}
+        onClose={(event) => {
+          if (!event.currentTarget.open) setPhase('closed')
+        }}
+        onCancel={(event) => {
+          event.preventDefault()
+          close()
+        }}
         onClick={(event) => {
           if (event.target.closest('a')) close()
           if (event.target !== event.currentTarget) return
@@ -54,21 +60,26 @@ export default function NavMenu({ activeQuickLink }) {
           }
         }}
       >
-        <div className="glass-drawer-rule flex items-center justify-between px-5 py-3">
-          <h2 className="text-lg font-medium tracking-tight">Portfolio</h2>
+        <div
+          aria-hidden="true"
+          className="glass-surface glass-drawer-material"
+          onAnimationEnd={(event) => {
+            if (event.animationName === 'glass-drawer-retract') panel.current.close()
+          }}
+        />
+        <div className="glass-drawer-header flex min-h-16 items-center gap-2 pb-2 pl-1 pr-4">
           <button
             type="button"
             aria-label="Close navigation"
             onClick={close}
-            className="glass-focus glass-drawer-link glass-close grid size-11 cursor-pointer place-items-center rounded-full"
+            className="glass-focus glass-drawer-link glass-close grid size-12 shrink-0 cursor-pointer place-items-center rounded-full"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
-              <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            </svg>
+            <MenuGlyph />
           </button>
+          <h2 className="glass-drawer-content text-lg font-medium tracking-tight">Portfolio</h2>
         </div>
 
-        <nav aria-label="Portfolio pages" className="min-h-0 overflow-y-auto overscroll-contain px-3 pb-3 pt-4 [scrollbar-color:rgb(125_229_247/0.35)_transparent] [scrollbar-width:thin]">
+        <nav aria-label="Portfolio pages" inert={closing} className="glass-drawer-content min-h-0 overflow-y-auto overscroll-contain px-4 pb-4 pt-2 [scrollbar-color:rgb(125_229_247/0.35)_transparent] [scrollbar-width:thin]">
           <ul className="grid grid-cols-2 gap-2">
             {quickLinks.map(([label, to]) => {
               const currentPage = to === pathname
@@ -104,7 +115,7 @@ export default function NavMenu({ activeQuickLink }) {
           </ul>
         </nav>
 
-        <div className="glass-drawer-footer grid grid-cols-2 px-3 py-2">
+        <div inert={closing} className="glass-drawer-content glass-drawer-footer grid grid-cols-2 px-4 py-3">
           <a href={asset(links.resume)} target="_blank" rel="noreferrer" className={action}>
             Résumé (PDF) <span aria-hidden="true">↗</span>
           </a>
@@ -115,6 +126,16 @@ export default function NavMenu({ activeQuickLink }) {
           </a>
         </div>
       </dialog>
-    </>
+    </div>
+  )
+}
+
+function MenuGlyph() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="glass-menu-glyph size-6">
+      <path d="M4 6h16" />
+      <path d="M4 12h16" />
+      <path d="M4 18h16" />
+    </svg>
   )
 }

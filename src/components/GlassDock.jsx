@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { motion, useReducedMotion } from 'framer-motion'
 import { asset, links } from '../data/experiences.js'
+import { GlassLens } from './LiquidGlass.jsx'
 
 export const quickLinks = [
   ['Work', '/#gear-hub'],
@@ -49,12 +49,11 @@ export function useActiveQuickLink() {
   return null
 }
 
-const link = 'glass-focus glass-link relative inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium'
+const link = 'glass-focus glass-choice glass-link inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium'
 
 // Desktop quick-jump bar. The 3-bar drawer stays the full menu at every width.
 export default function GlassDock({ active }) {
   const { pathname } = useLocation()
-  const reduceMotion = useReducedMotion()
 
   return (
     <nav
@@ -66,15 +65,8 @@ export default function GlassDock({ active }) {
         const currentValue = to === pathname ? 'page' : pathname === '/' ? 'location' : 'true'
         return (
           <Link key={to} to={to} aria-current={current ? currentValue : undefined} className={link}>
-            {current && (
-              <motion.span
-                layoutId={reduceMotion ? undefined : 'dock-lens'}
-                aria-hidden="true"
-                transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                className="glass-lens pointer-events-none absolute inset-x-0 inset-y-[3px] rounded-full"
-              />
-            )}
-            <span className="relative">{label}</span>
+            {current && <GlassLens id="dock-lens" />}
+            <span className="glass-choice-label">{label}</span>
           </Link>
         )
       })}

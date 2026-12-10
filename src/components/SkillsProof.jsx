@@ -5,6 +5,7 @@ import { asset } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
 import { categories, evidence, notes, projectById, projects, resumeHref, toolById, tools } from '../data/skillEvidence.js'
 import ToolMark from './ToolMark.jsx'
+import { GlassLens } from './LiquidGlass.jsx'
 
 const NONE = []
 const R = 8 // connector corner radius
@@ -45,11 +46,12 @@ function useEdges(mapRef, gridRef, railRef, nodes, items) {
     const map = mapRef.current
     if (!items.length || !map || getComputedStyle(map.querySelector('[data-edges]')).display === 'none') return setEdges(NONE)
     const box = map.getBoundingClientRect()
-    const xg = (gridRef.current.getBoundingClientRect().right + railRef.current.getBoundingClientRect().left) / 2 - box.left
+    const railLeft = railRef.current.getBoundingClientRect().left
+    const xg = (gridRef.current.getBoundingClientRect().right + railLeft) / 2 - box.left
     setEdges(items.flatMap((e) => {
       const t = nodes.current[`tool:${e.tool}`]?.getBoundingClientRect()
       const p = nodes.current[`project:${e.project}`]?.getBoundingClientRect()
-      return t && p ? [{ id: e.id, ...trace(box, p, t, xg) }] : []
+      return t && p ? [{ id: e.id, ...trace(box, { left: railLeft, top: p.top, height: p.height }, t, xg) }] : []
     }))
   }, [mapRef, gridRef, railRef, nodes, items])
 
@@ -113,17 +115,19 @@ export default function SkillsProof() {
       : `${projectById[selection.id].label} selected. ${count} linked program${count === 1 ? '' : 's'}.`
 
   return (
-    <section id="skills" aria-labelledby="skills-heading" className="reading-surface scroll-mt-24 mx-auto max-w-7xl px-4 pb-28 text-readout sm:px-6 md:px-10">
+    <section id="skills" aria-labelledby="skills-heading" data-navigation-tone="dark" className="reading-surface scroll-mt-24 mx-auto max-w-7xl px-4 pb-28 text-readout sm:px-6 md:px-10">
 
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 border-t border-white/10 pt-10">
         <div>
           <h2 id="skills-heading" className="text-3xl font-medium sm:text-4xl"><span className="text-titanium">Skills</span></h2>
         </div>
-        <div role="group" aria-label="View" className="inline-flex rounded-md bg-white/[0.04] p-1 text-sm">
+        <div role="group" aria-label="View" className="glass-surface glass-segmented inline-flex gap-1 rounded-full p-1 text-sm">
           {[['map', 'Connection Map'], ['ledger', 'Evidence Ledger']].map(([id, label]) => (
-            <button key={id} ref={mode === id ? viewRef : null} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}
-              className={`min-h-[44px] rounded px-4 transition-colors focus-visible:outline-hud ${mode === id ? 'bg-white/[0.07] text-white shadow-[inset_0_-2px_0_#00E5FF]' : 'text-ti-300 hover:text-white'}`}>
-              {label}
+            <button key={id} ref={mode === id ? viewRef : null} type="button" aria-pressed={mode === id}
+              onClick={() => { setHover(null); setMode(id) }}
+              className="glass-choice glass-focus min-h-11 rounded-full px-3.5 font-medium sm:px-4">
+              {mode === id && <GlassLens id="skills-view-lens" />}
+              <span className="glass-choice-label">{label}</span>
             </button>
           ))}
         </div>
@@ -132,8 +136,8 @@ export default function SkillsProof() {
 
       {mode === 'map' ? (
         <div ref={mapRef} onPointerLeave={() => setHover(null)}
-          className="relative mt-10 grid gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(56px,6vw)_15rem]">
-          <svg data-edges aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block">
+          className="relative mt-8 grid gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(56px,5vw)_16rem]">
+          <svg data-edges aria-hidden="true" focusable="false" className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full overflow-visible lg:block">
             {edges.map((e) => (
               <g key={`${e.id}-${focus?.kind}-${focus?.id}`}>
                 <motion.path d={e.d} fill="none" stroke="#00E5FF" strokeWidth="1.25" strokeOpacity="0.75" strokeLinejoin="round"
@@ -171,20 +175,21 @@ export default function SkillsProof() {
           </div>
 
           {/* Projects: first on phones, right rail on desktop */}
-          <div ref={railRef} className="order-1 min-w-0 lg:order-none lg:col-start-3 lg:row-start-1">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400 lg:pl-4">Experience</h3>
-            <ul className="mt-3 flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+          <div className="order-1 min-w-0 lg:order-none lg:col-start-3 lg:row-start-1">
+            <h3 id="skills-experience-heading" className="mb-3 px-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ti-400">Experience</h3>
+            <ul ref={railRef} aria-labelledby="skills-experience-heading" className="glass-surface glass-experience grid grid-cols-2 gap-1 rounded-[21px] p-1.5 lg:grid-cols-1">
               {rail.map((p) => {
                 const on = focus?.kind === 'project' && focus.id === p.id
                 const related = litProjects?.has(p.id)
-                const dim = litProjects && !related
                 return (
-                  <li key={p.id}>
+                  <li key={p.id} className="min-w-0">
                     <button {...nodeProps('project', p.id)}
-                      className={`relative flex min-h-[44px] w-full items-center gap-2 rounded-md bg-white/[0.04] px-3.5 text-left transition-colors hover:bg-white/[0.07] focus-visible:outline-hud lg:bg-transparent lg:pl-4 lg:hover:bg-white/[0.04] ${on ? 'text-hud' : related ? 'text-white' : dim ? 'text-ti-400' : 'text-ti-100'} ${same(selection, { kind: 'project', id: p.id }) ? 'max-lg:bg-hud/10 max-lg:ring-1 max-lg:ring-hud/60' : ''}`}>
-                      <span aria-hidden="true" className={`absolute inset-y-2.5 left-0 hidden w-0.5 rounded-full lg:block ${same(selection, { kind: 'project', id: p.id }) ? 'bg-hud' : on ? 'bg-hud/40' : 'bg-transparent'}`} />
-                      <span className="text-[15px]">{p.label}</span>
-                      {p.meta && <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">{p.meta}</span>}
+                      data-preview={on ? 'true' : undefined}
+                      data-related={related ? 'true' : undefined}
+                      className="glass-choice glass-focus flex min-h-11 w-full flex-wrap items-center gap-x-2 gap-y-0 rounded-[14px] px-3 py-1.5 text-left text-sm font-medium lg:px-3.5">
+                      {on && <GlassLens id="skills-experience-lens" />}
+                      <span className="glass-choice-label">{p.label}</span>
+                      {p.meta && <span className="glass-choice-label text-[11px] font-normal text-ti-300">{p.meta}</span>}
                     </button>
                   </li>
                 )
@@ -222,7 +227,7 @@ function EvidencePanel({ focus, previewing, items, active, selection, onPick, on
       </div>
 
       {/* Empty: one compact line; detail space is reserved only once something is selected */}
-      {!focus && <p className="px-4 py-3 text-sm text-ti-300">Nothing selected.</p>}
+      {!focus && <p className="px-4 py-3 text-sm text-ti-300">Select a tool or experience to see the evidence.</p>}
 
       {note && (
         <div className="flex flex-wrap items-start gap-4 px-4 py-5">
@@ -242,14 +247,17 @@ function EvidencePanel({ focus, previewing, items, active, selection, onPick, on
       {active && (
         <div className="px-4 py-5">
           {items.length > 1 && (
-            <div role="group" aria-label="Connections" className="mb-4 flex flex-wrap gap-2">
+            <div role="group" aria-label="Connections" className="glass-surface glass-segmented mb-4 flex w-fit max-w-full flex-wrap gap-1 rounded-2xl p-1">
               {items.map((e) => {
                 const name = focus.kind === 'tool' ? projectById[e.project].label : toolById[e.tool].label
                 return (
                   <button key={e.id} type="button" aria-pressed={e.id === active.id} onClick={() => onPick(e.id)}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm transition-colors focus-visible:outline-hud ${e.id === active.id ? 'bg-hud/10 text-hud ring-1 ring-hud/60' : 'bg-white/[0.04] text-ti-300 hover:text-white'}`}>
-                    {focus.kind === 'project' && <ToolMark id={e.tool} size={20} />}
-                    {name}
+                    className="glass-choice glass-focus inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm">
+                    {e.id === active.id && <GlassLens id="skills-connection-lens" />}
+                    <span className="glass-choice-label inline-flex items-center gap-2">
+                      {focus.kind === 'project' && <ToolMark id={e.tool} size={20} />}
+                      {name}
+                    </span>
                   </button>
                 )
               })}

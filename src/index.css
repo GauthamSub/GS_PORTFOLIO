@@ -570,12 +570,13 @@ input[type="range"]:focus-visible {
   }
 }
 
-/* Glass is reserved for site navigation. Solid tints also work without blur. */
+/* Glass controls share their tint and edge lighting across both HUDs. */
 [data-navigation-tone="light"] {
   --glass-base: #f5f8fc;
   --glass-tint: rgb(247 250 253 / 0.84);
   --glass-rim: rgb(32 55 79 / 0.16);
   --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-light: rgb(255 255 255 / 0.65);
   --glass-text: #172536;
   --glass-muted: #455770;
   --glass-accent: #174a66;
@@ -589,6 +590,7 @@ input[type="range"]:focus-visible {
   --glass-tint: rgb(12 22 35 / 0.88);
   --glass-rim: rgb(153 218 236 / 0.23);
   --glass-highlight: rgb(255 255 255 / 0.13);
+  --glass-light: rgb(136 223 248 / 0.17);
   --glass-text: #f2f8fc;
   --glass-muted: #b0bfcd;
   --glass-accent: #95e8f6;
@@ -614,7 +616,7 @@ input[type="range"]:focus-visible {
     backdrop-filter: blur(14px) saturate(1.25);
   }
 
-  html[data-glass="refract"] .glass-dock {
+  html[data-glass="refract"] :is(.glass-dock, .glass-experience) {
     backdrop-filter: url(#lg-refract) blur(12px) saturate(1.25);
   }
 }
@@ -625,7 +627,11 @@ input[type="range"]:focus-visible {
 }
 
 .glass-trigger {
-  transition: border-color 140ms ease;
+  transition: scale 270ms cubic-bezier(0.22, 1.6, 0.43, 1), border-color 160ms, box-shadow 160ms;
+}
+
+.glass-trigger[aria-expanded="true"] {
+  opacity: 0;
 }
 
 .glass-divider {
@@ -643,42 +649,152 @@ input[type="range"]:focus-visible {
 }
 
 .glass-lens {
-  background: var(--glass-selection);
-  box-shadow: inset 0 0 0 1px var(--glass-selection-rim), inset 0 1px var(--glass-highlight);
+  background: linear-gradient(158deg, var(--glass-light), transparent 72%), var(--glass-selection);
+  box-shadow: inset 0 0 0 1px var(--glass-selection-rim), inset 0 1px var(--glass-highlight),
+    inset 0 -1px 2px var(--glass-light), 0 3px 10px -6px rgb(0 0 0 / 0.6);
+}
+
+.glass-choice {
+  position: relative;
+  color: var(--glass-muted);
+  transition: color 140ms, background-color 140ms;
+}
+
+button.glass-choice {
+  cursor: pointer;
+}
+
+.glass-choice-lens {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glass-choice-label {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-dock .glass-choice-lens {
+  inset-block: 3px;
+}
+
+.glass-choice[aria-pressed="true"],
+.glass-choice[data-related],
+.glass-choice[data-preview] {
+  color: var(--glass-text);
+}
+
+.glass-segmented,
+.glass-experience {
+  isolation: isolate;
+}
+
+.glass-segmented {
+  background-image: linear-gradient(164deg, var(--glass-highlight), transparent 75%);
+}
+
+.glass-experience {
+  background-image: radial-gradient(ellipse at 8% -8%, var(--glass-light), transparent 65%);
+}
+
+.glass-experience .glass-choice[data-related]:not([data-preview]) {
+  background-color: var(--glass-hover);
+  box-shadow: inset 2px 0 var(--glass-selection-rim);
+}
+
+.glass-navigation {
+  --glass-launch-base: var(--glass-base);
+  --glass-launch-rim: var(--glass-rim);
+  --glass-launch-text: var(--glass-text);
+  --glass-launch-highlight: var(--glass-highlight);
 }
 
 .glass-drawer {
   --drawer-inset: 12px;
-  --glass-tint: rgb(10 18 29 / 0.96);
+  --drawer-radius: 24px;
+  --drawer-collapsed: 4px calc(100% - 52px) calc(100% - 52px) 4px;
+  --drawer-ease: cubic-bezier(0.2, 0.72, 0.2, 1);
   position: fixed;
+  isolation: isolate;
   inset: var(--drawer-inset) auto auto var(--drawer-inset);
-  width: min(22rem, calc(100% - var(--drawer-inset) * 2));
-  max-height: calc(100dvh - var(--drawer-inset) * 2);
+  width: min(22.5rem, calc(100% - var(--drawer-inset) * 2));
+  height: calc(100dvh - var(--drawer-inset) * 2);
+  max-height: none;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  border-radius: 20px;
-  box-shadow: inset 0 1px var(--glass-highlight), 0 24px 60px rgb(2 5 10 / 0.34);
+  overflow: visible;
+  background: transparent;
+  color: var(--glass-text);
 }
 
 .glass-drawer[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  transform-origin: top left;
-  animation: glass-drawer-in 230ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.glass-drawer-material {
+  --glass-base: #0d1724;
+  --glass-tint: rgb(10 19 31 / 0.93);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--drawer-radius);
+  background-image: linear-gradient(153deg, var(--glass-light), transparent 27%);
+  box-shadow: inset 0 1px var(--glass-highlight), 0 24px 64px rgb(2 5 10 / 0.36);
+}
+
+.glass-drawer[open] .glass-drawer-material {
+  animation: glass-drawer-grow 330ms var(--drawer-ease) both;
+}
+
+.glass-drawer[open] .glass-drawer-content {
+  animation: glass-drawer-content-in 240ms ease-out 75ms both;
+}
+
+.glass-drawer[data-phase="closing"] .glass-drawer-material {
+  animation: glass-drawer-retract 310ms cubic-bezier(0.58, 0, 0.6, 1) both;
+}
+
+.glass-drawer[data-phase="closing"] .glass-drawer-content {
+  animation: glass-drawer-content-out 115ms ease-in both;
 }
 
 .glass-drawer::backdrop {
   background: rgb(5 8 15 / 0.48);
-  animation: glass-scrim-in 180ms ease-out both;
+  animation: glass-drawer-content-in 210ms ease-out both;
 }
 
-@keyframes glass-drawer-in {
-  from { opacity: 0; transform: translateX(-10px) scale(0.985); }
+.glass-drawer[data-phase="closing"]::backdrop {
+  animation: glass-drawer-content-out 285ms ease-out both;
 }
 
-@keyframes glass-scrim-in {
+@keyframes glass-drawer-grow {
+  from {
+    inset: var(--drawer-collapsed);
+    background-color: var(--glass-launch-base);
+    border-color: var(--glass-launch-rim);
+  }
+}
+
+@keyframes glass-drawer-retract {
+  to {
+    inset: var(--drawer-collapsed);
+    background-color: var(--glass-launch-base);
+    border-color: var(--glass-launch-rim);
+    box-shadow: inset 0 1px var(--glass-launch-highlight), 0 4px 14px rgb(2 5 10 / 0.18);
+  }
+}
+
+@keyframes glass-drawer-content-in {
   from { opacity: 0; }
+}
+
+@keyframes glass-drawer-content-out {
+  to { opacity: 0; }
 }
 
 :root {
@@ -689,18 +805,49 @@ input[type="range"]:focus-visible {
   overflow: hidden;
 }
 
-.glass-drawer-rule {
-  border-bottom: 1px solid var(--glass-rim);
+.glass-drawer-header {
+  position: relative;
+}
+
+.glass-close {
+  color: var(--glass-text);
+  transition: color 260ms, scale 270ms cubic-bezier(0.22, 1.6, 0.43, 1);
+}
+
+.glass-menu-glyph path {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 270ms cubic-bezier(0.22, 1.3, 0.42, 1), opacity 160ms;
+}
+
+.glass-drawer[data-phase="open"] .glass-menu-glyph path:first-child {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.glass-drawer[data-phase="open"] .glass-menu-glyph path:nth-child(2) {
+  opacity: 0;
+}
+
+.glass-drawer[data-phase="open"] .glass-menu-glyph path:last-child {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.glass-drawer[data-phase="closing"] .glass-close {
+  color: var(--glass-launch-text);
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  scale: 1;
 }
 
 .glass-drawer-footer {
   border-top: 1px solid var(--glass-rim);
-  background: var(--glass-hover);
 }
 
 .glass-drawer-link {
   color: var(--glass-text);
-  transition: color 140ms ease, background-color 140ms ease;
+  transition: color 160ms, background-color 160ms, box-shadow 160ms,
+    scale 270ms cubic-bezier(0.22, 1.6, 0.43, 1);
 }
 
 .glass-drawer-link[aria-current] {
@@ -709,45 +856,78 @@ input[type="range"]:focus-visible {
   box-shadow: inset 0 0 0 1px var(--glass-selection-rim);
 }
 
-.glass-quick,
-.glass-close {
+.glass-quick {
   border: 1px solid var(--glass-rim);
   background: var(--glass-hover);
 }
 
-@media (hover: hover) {
-  .glass-trigger:hover {
-    border-color: var(--glass-selection-rim);
-  }
-
-  .glass-link:not([aria-current]):hover,
-  .glass-drawer-link:not([aria-current]):hover {
-    color: var(--glass-accent);
-    background: var(--glass-hover);
+@media (min-height: 48rem) {
+  .glass-project-row {
+    min-height: 3.125rem;
   }
 }
 
-@media (max-height: 35rem) {
-  .glass-drawer {
-    --drawer-inset: 8px;
+@media (hover: hover) and (pointer: fine) {
+  .glass-trigger:hover {
+    scale: 1.09;
+    border-color: var(--glass-selection-rim);
+    box-shadow: inset 0 1px var(--glass-highlight), 0 5px 16px -4px var(--glass-selection-rim);
+  }
+
+  .glass-drawer-link:hover {
+    color: var(--glass-accent);
+    background-color: var(--glass-hover);
+    background-image: linear-gradient(140deg, var(--glass-light), transparent 75%);
+    box-shadow: inset 0 0 0 1px var(--glass-selection-rim), inset 0 1px var(--glass-highlight);
+    scale: 1.035;
+    z-index: 1;
+  }
+
+  .glass-link:not([aria-current]):hover {
+    color: var(--glass-accent);
+    background: var(--glass-hover);
+  }
+
+  .glass-choice:not([aria-pressed="true"], [data-preview], [aria-current]):hover {
+    color: var(--glass-accent);
+    background-color: var(--glass-hover);
+  }
+
+  .glass-trigger:active,
+  .glass-drawer-link:active {
+    scale: 0.97;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .glass-trigger,
-  .glass-drawer[open],
-  .glass-drawer::backdrop,
+  .glass-menu-glyph path,
+  .glass-choice,
   .glass-link,
   .glass-drawer-link {
-    animation: none;
     transition: none;
+  }
+
+  .glass-trigger:is(:hover, :active),
+  .glass-drawer-link:is(:hover, :active) {
+    scale: none;
+  }
+
+  .glass-drawer[open] .glass-drawer-content,
+  .glass-drawer::backdrop,
+  .glass-drawer[data-phase="closing"]::backdrop {
+    animation: none;
+  }
+
+  .glass-drawer[open] .glass-drawer-material {
+    animation-duration: 1ms;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass-surface,
-  html[data-glass="refract"] .glass-dock {
-    background: var(--glass-base);
+  html[data-glass="refract"] :is(.glass-dock, .glass-experience) {
+    background-color: var(--glass-base);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -755,7 +935,8 @@ input[type="range"]:focus-visible {
 
 @media (forced-colors: active) {
   .glass-dock [aria-current],
-  .glass-drawer [aria-current] {
+  .glass-drawer [aria-current],
+  .glass-choice[aria-pressed="true"] {
     outline: 1px solid Highlight;
     outline-offset: -2px;
   }

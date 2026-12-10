@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 
 // Rim displacement map. Red carries x, green carries y, 50% grey means no
 // shift. Both ramps sample inward at the rim; a blurred neutral plate keeps the
@@ -32,5 +33,17 @@ export function GlassFilter() {
         <feDisplacementMap in="SourceGraphic" in2="map" scale="0.022" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </svg>
+  )
+}
+
+export function GlassLens({ id }) {
+  const reduceMotion = useReducedMotion()
+  return (
+    <motion.span
+      layoutId={reduceMotion ? undefined : id}
+      aria-hidden="true"
+      transition={{ type: 'spring', stiffness: 410, damping: 30 }}
+      className="glass-lens glass-choice-lens"
+    />
   )
 }
