@@ -25,7 +25,7 @@ const entries = [
   {
     title: '3D-printed enclosure', scope: 'Personal fabrication',
     decision: 'Printed the EchoVision housing so the camera, board, battery and speaker hold one fixed field of view.',
-    image: '/assets/echovision/enclosure.jpg', alt: 'EchoVision printed enclosure',
+    image: '/assets/echovision/enclosure.jpg', alt: 'EchoVision printed enclosure', rotate: true,
     path: '/project/echovision', linkLabel: 'See the EchoVision packaging',
   },
   {
@@ -34,10 +34,6 @@ const entries = [
     image: '/assets/deadbolt/deadbolt-subassembly.png', alt: 'Deadbolt subassembly drawing', light: true,
     path: '/drawings', linkLabel: 'Open the drawing set',
   },
-  {
-    title: 'SideQuest', scope: 'HackOHI/O 2026 · software',
-    decision: 'Campus exploration web app built for HackOHI/O 2026. No demo or source is published here.',
-  },
 ]
 
 function Entry({ entry }) {
@@ -45,10 +41,10 @@ function Entry({ entry }) {
     ? <a href={asset(entry.href)} target="_blank" rel="noreferrer" className="text-sm text-hud underline underline-offset-4">{entry.linkLabel} ↗</a>
     : entry.path && <Link to={entry.path} className="text-sm text-hud underline underline-offset-4">{entry.linkLabel} →</Link>
   return (
-    <article id={entry.id} className="grid min-w-0 scroll-mt-28 grid-cols-[6.5rem_minmax(0,1fr)] gap-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
+    <article id={entry.id} className="glass-panel grid min-w-0 scroll-mt-28 grid-cols-1 gap-5 p-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6 sm:p-6">
       {entry.image
-        ? <span className="glass-panel block aspect-[4/3] overflow-hidden rounded-2xl p-1"><img src={asset(thumbnail(entry.image))} alt={entry.alt} loading="lazy" style={entry.position ? { objectPosition: entry.position } : undefined} className={`h-full w-full rounded-xl ${entry.light ? 'bg-[#F4F6F8] object-contain' : 'object-cover'}`} /></span>
-        : <span aria-hidden="true" />}
+        ? <span className="glass-panel block aspect-[4/3] overflow-hidden rounded-2xl p-1"><span className="relative block h-full overflow-hidden rounded-xl"><img src={asset(thumbnail(entry.image))} alt={entry.alt} loading="lazy" style={entry.position ? { objectPosition: entry.position } : undefined} className={`${entry.rotate ? 'absolute left-1/2 top-1/2 h-[133.333%] w-3/4 max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90' : 'h-full w-full'} ${entry.light ? 'bg-[#F4F6F8] object-contain' : 'object-cover'}`} /></span></span>
+        : <span aria-hidden="true" className="hidden sm:block" />}
       <div className="min-w-0">
         <h2 className="text-lg text-white">{entry.title} <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">{entry.scope}</span></h2>
         <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-ti-300">{entry.decision}</p>
@@ -60,9 +56,9 @@ function Entry({ entry }) {
 
 export default function WorkshopIndex() {
   return (
-    <ProjectLayout project={{ ...misc, title: 'Workshop', mobileTitle: 'Workshop' }} brief="Coursework and side builds in robotics, printed hardware and campus software." status={caseStudies.misc.status} anchors={[["builds", "Builds"], ["lock", "Deadbolt inspection"]]}>
+    <ProjectLayout project={{ ...misc, title: 'Workshop', mobileTitle: 'Workshop' }} brief="Coursework and side builds in robotics, machining and printed hardware." status={caseStudies.misc.status} anchors={[["builds", "Builds"], ["lock", "Deadbolt inspection"]]}>
       <section id="builds" className="scroll-mt-32" aria-label="Workshop build index">
-        <div className="space-y-10">
+        <div className="space-y-5">
           {entries.map((entry) => <Entry key={entry.title} entry={entry} />)}
         </div>
       </section>
