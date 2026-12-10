@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import { asset, experiences, workLinks } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
 import { GEAR, REF, TOOTH, baseR, rootR, tipR, toothAngle } from '../lib/gear.js'
+import { GlassLens, GlassOption } from './LiquidGlass.jsx'
 
 const CYAN = '#00E5FF'
 
@@ -770,7 +771,7 @@ const views = [
 ]
 const STEP = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
 
-// Gear, readout, and a plain index of the same seven routes.
+// Gear, readout, and an index of the same seven routes.
 //   hover:   tooth under a mouse pointer or keyboard focus
 //   reading: last tooth read, so the readout keeps it after the pointer leaves
 // On phones a segmented control shows either the gear and readout or the list.
@@ -804,20 +805,17 @@ export default function GearHub() {
   const onlyIn = (name) => (view === name ? '' : 'max-md:hidden')
 
   return (
-    <div className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr]">
-      <div role="group" aria-label="Hub view" className="grid grid-cols-2 border border-hud/40 md:hidden">
+    <div data-navigation-tone="dark" className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr]">
+      <div role="group" aria-label="Hub view" className="glass-surface glass-segmented grid grid-cols-2 gap-1 rounded-2xl p-1 md:hidden">
         {views.map(([name, text]) => (
-          <button
+          <GlassOption
             key={name}
-            type="button"
-            aria-pressed={view === name}
+            selected={view === name}
+            lensId="hub-view-lens"
             onClick={() => setView(name)}
-            className={`min-h-[44px] cursor-pointer font-mono text-[11px] uppercase tracking-[0.08em] transition-colors ${
-              view === name ? 'bg-hud/15 text-white' : 'text-hud'
-            }`}
           >
             {text}
-          </button>
+          </GlassOption>
         ))}
       </div>
 
@@ -909,8 +907,7 @@ export default function GearHub() {
         <Readout item={item} playHonda={playHonda} />
       </div>
 
-      {/* Opaque plate: the page's hex weave stops behind the list */}
-      <ol className={`border-t border-hud/20 bg-obsidian/90 lg:col-start-1 lg:row-start-2 lg:self-start ${onlyIn('list')}`}>
+      <ol aria-label="Project index" className={`glass-surface glass-experience glass-project-index grid gap-1 rounded-[24px] p-1.5 lg:col-start-1 lg:row-start-2 lg:self-start ${onlyIn('list')}`}>
         {experiences.map((item) => {
           const isActive = current === item.slug
           return (
@@ -921,22 +918,21 @@ export default function GearHub() {
                 onPointerLeave={(event) => event.pointerType === 'mouse' && setHover(null)}
                 onFocus={() => preview(item.slug)}
                 onBlur={() => setHover(null)}
-                className={`grid grid-cols-[1fr_auto] items-baseline gap-x-3 border-b border-white/10 px-3 py-4 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hud ${
-                  isActive ? 'bg-hud/[0.07]' : ''
-                }`}
+                data-preview={isActive ? 'true' : undefined}
+                className="glass-choice glass-focus grid min-h-[4.4rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-[17px] px-3.5 py-2.5 sm:px-4"
               >
-                <span>
-                  <span className={`block text-[17px] transition-colors ${isActive ? 'text-white' : 'text-ti-50'}`}>
-                    {item.label}
-                  </span>
-                  <span className="mt-1 block text-sm leading-relaxed text-ti-400">
-                    {item.role} · {item.period}
+                {isActive && <GlassLens id="hub-project-index-lens" />}
+                <span className="glass-choice-label min-w-0">
+                  <span className="block text-[17px] font-medium leading-tight text-ti-50 sm:text-lg">{item.label}</span>
+                  <span className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm leading-snug">
+                    <span className="text-ti-300">{item.role}</span>
+                    <span className="text-[13px] tabular-nums text-ti-400">{item.period}</span>
                   </span>
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`font-mono text-sm transition-[color,translate] duration-300 ${
-                    isActive ? 'translate-x-1 text-hud' : 'text-ti-400'
+                  className={`glass-choice-label grid size-7 place-items-center rounded-full text-base motion-safe:transition-[color,translate,background-color] ${
+                    isActive ? 'bg-white/10 text-hud motion-safe:translate-x-0.5' : 'text-ti-400'
                   }`}
                 >
                   →

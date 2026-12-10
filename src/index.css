@@ -682,6 +682,7 @@ button.glass-choice {
 }
 
 .glass-choice[aria-pressed="true"],
+.glass-choice[aria-current],
 .glass-choice[data-related],
 .glass-choice[data-preview] {
   color: var(--glass-text);
@@ -698,6 +699,15 @@ button.glass-choice {
 
 .glass-experience {
   background-image: radial-gradient(ellipse at 8% -8%, var(--glass-light), transparent 65%);
+}
+
+.glass-project-index li + li > a::before {
+  position: absolute;
+  inset: -3px 0.9rem auto;
+  height: 1px;
+  background: var(--glass-rim);
+  opacity: 0.45;
+  content: "";
 }
 
 .glass-experience .glass-choice[data-related]:not([data-preview]) {
@@ -934,9 +944,8 @@ button.glass-choice {
 }
 
 @media (forced-colors: active) {
-  .glass-dock [aria-current],
   .glass-drawer [aria-current],
-  .glass-choice[aria-pressed="true"] {
+  .glass-choice:is([aria-current], [aria-pressed="true"], [data-preview]) {
     outline: 1px solid Highlight;
     outline-offset: -2px;
   }

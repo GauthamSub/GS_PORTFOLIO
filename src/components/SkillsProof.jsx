@@ -175,9 +175,9 @@ export default function SkillsProof() {
           </div>
 
           {/* Projects: first on phones, right rail on desktop */}
-          <div className="order-1 min-w-0 lg:order-none lg:col-start-3 lg:row-start-1">
+          <div className="order-1 min-w-0 lg:order-none lg:col-start-3 lg:row-start-1 lg:flex lg:flex-col">
             <h3 id="skills-experience-heading" className="mb-3 px-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ti-400">Experience</h3>
-            <ul ref={railRef} aria-labelledby="skills-experience-heading" className="glass-surface glass-experience grid grid-cols-2 gap-1 rounded-[21px] p-1.5 lg:grid-cols-1">
+            <ul ref={railRef} aria-labelledby="skills-experience-heading" className="glass-surface glass-experience grid grid-cols-2 gap-1 rounded-[21px] p-1.5 lg:flex-1 lg:auto-rows-fr lg:grid-cols-1">
               {rail.map((p) => {
                 const on = focus?.kind === 'project' && focus.id === p.id
                 const related = litProjects?.has(p.id)
@@ -186,10 +186,10 @@ export default function SkillsProof() {
                     <button {...nodeProps('project', p.id)}
                       data-preview={on ? 'true' : undefined}
                       data-related={related ? 'true' : undefined}
-                      className="glass-choice glass-focus flex min-h-11 w-full flex-wrap items-center gap-x-2 gap-y-0 rounded-[14px] px-3 py-1.5 text-left text-sm font-medium lg:px-3.5">
+                      className="glass-choice glass-focus flex h-full min-h-12 w-full flex-col items-start justify-center gap-0.5 rounded-[14px] px-3 py-2 text-left text-[15px] font-medium leading-tight lg:min-h-14 lg:px-3.5 lg:text-[17px] xl:text-lg">
                       {on && <GlassLens id="skills-experience-lens" />}
                       <span className="glass-choice-label">{p.label}</span>
-                      {p.meta && <span className="glass-choice-label text-[11px] font-normal text-ti-300">{p.meta}</span>}
+                      {p.meta && <span className="glass-choice-label text-xs font-normal text-ti-300">{p.meta}</span>}
                     </button>
                   </li>
                 )

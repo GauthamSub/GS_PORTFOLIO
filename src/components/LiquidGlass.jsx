@@ -47,3 +47,17 @@ export function GlassLens({ id }) {
     />
   )
 }
+
+export function GlassOption({ selected, lensId, children, align = 'center', className = '', ...props }) {
+  return (
+    <button
+      {...props}
+      type="button"
+      aria-pressed={selected}
+      className={`glass-choice glass-focus inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-medium leading-snug ${align === 'start' ? 'justify-start text-left' : 'justify-center'} ${className}`}
+    >
+      {selected && <GlassLens id={lensId} />}
+      <span className="glass-choice-label inline-flex items-center gap-2">{children}</span>
+    </button>
+  )
+}
