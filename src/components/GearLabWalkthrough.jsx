@@ -3,7 +3,7 @@ import { asset } from '../data/experiences.js'
 import MediaGallery from './MediaGallery.jsx'
 import SnInspector from './SnInspector.jsx'
 import BeamSection from './BeamSection.jsx'
-import { control } from '../lib/controls.js'
+import { GlassOption } from './LiquidGlass.jsx'
 
 const DECK = '/assets/Project Presentation-Rotating Beam Fatigue.pdf'
 const stages = [
@@ -23,11 +23,14 @@ export default function GearLabWalkthrough() {
     </div>
     {/* Conceptual companion to the measured S-N data: what one load cycle is */}
     <BeamSection />
-    <section className="mt-8 border border-white/10 bg-[#0B111C] p-5 sm:p-6" aria-labelledby="lab-sequence-heading">
+    <section className="mt-8 rounded-xl border border-white/10 bg-[#0B111C] p-4 sm:p-6" aria-labelledby="lab-sequence-heading">
       <h3 id="lab-sequence-heading" className="text-xl text-white">From specimen to fracture surface</h3>
-      <ol className="mt-5 grid gap-2 sm:grid-cols-2" aria-label="Four-step lab sequence">
+      <ol className="glass-surface glass-segmented mt-4 grid max-w-xl grid-cols-2 gap-1 rounded-2xl p-1" aria-label="Four-step lab sequence">
         {stages.map((item, index) => <li key={item.id}>
-          <button type="button" aria-pressed={selected === item.id} aria-controls="gearlab-stage" onClick={() => setSelected(item.id)} className={`${control(selected === item.id)} w-full gap-3 text-left`}><span className="text-ti-300">0{index + 1}</span>{item.label}</button>
+          <GlassOption selected={selected === item.id} lensId="lab-sequence-lens" aria-controls="gearlab-stage" onClick={() => setSelected(item.id)} align="start" className="h-full w-full">
+            <span aria-hidden="true" className="font-mono text-xs text-[var(--glass-accent)]">0{index + 1}</span>
+            {item.label}
+          </GlassOption>
         </li>)}
       </ol>
       <div id="gearlab-stage" aria-live="polite" className="mt-6">

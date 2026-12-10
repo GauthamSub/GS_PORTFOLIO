@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { asset } from '../data/experiences.js'
 import MediaGallery from './MediaGallery.jsx'
 import { control, slider } from '../lib/controls.js'
+import { GlassOption } from './LiquidGlass.jsx'
 import RockerBogie from './RockerBogie.jsx'
 import EvidenceTag from './EvidenceTag.jsx'
 import Explorer from './Explorer.jsx'
@@ -241,16 +242,16 @@ export default function RoverPackaging() {
   const mechanism = active === 'arm' || active === 'suspension'
 
   return (
-    <section id="packaging-review" className="mb-8 scroll-mt-28 border border-white/10 bg-[#0B111C] p-4 sm:p-5 lg:scroll-mt-32" aria-labelledby="packaging-review-heading" data-rover-packaging data-active={active}>
+    <section id="packaging-review" className="mb-8 scroll-mt-28 rounded-xl border border-white/10 bg-[#0B111C] p-4 sm:p-5 lg:scroll-mt-32" aria-labelledby="packaging-review-heading" data-rover-packaging data-active={active}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="packaging-review-heading" className="text-xl text-white">Subsystem packaging review</h3>
         <EvidenceTag kind="model">Conceptual geometry · derived from PDR drawings</EvidenceTag>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Subsystem">
+      <div className="glass-surface glass-segmented mt-4 flex w-fit max-w-full flex-wrap gap-1 rounded-2xl p-1" role="group" aria-label="Subsystem">
         {SUBSYSTEMS.map((entry) => (
-          <button key={entry.id} type="button" aria-pressed={active === entry.id} aria-controls="subsystem-detail" onClick={() => setActive(entry.id)} className={control(active === entry.id)}>
+          <GlassOption key={entry.id} selected={active === entry.id} lensId="rover-subsystem-lens" aria-controls="subsystem-detail" onClick={() => setActive(entry.id)}>
             {entry.label}
-          </button>
+          </GlassOption>
         ))}
       </div>
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import MediaGallery from './MediaGallery.jsx'
 import { asset } from '../data/experiences.js'
 import { control } from '../lib/controls.js'
+import { GlassOption } from './LiquidGlass.jsx'
 
 // Both 16:10 derivatives are padded to preserve the full photo. Shape
 // coordinates use the displayed orientation, including the enclosure's half
@@ -222,7 +223,7 @@ export default function EchoVisionPackaging() {
 
   return (
     <section className="min-w-0" data-echovision-packaging aria-labelledby="packaging-heading">
-      <div className="border border-white/10 bg-[#0B111C] p-4 sm:p-5">
+      <div className="rounded-xl border border-white/10 bg-[#0B111C] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="packaging-heading" className="text-xl text-white">Enclosure &amp; bench electronics</h3>
           <div className="flex flex-wrap gap-2">
@@ -237,19 +238,19 @@ export default function EchoVisionPackaging() {
           </div>
         </div>
 
-        <div role="group" aria-label="Inspector view" className="mt-4 flex flex-wrap gap-2" data-echo-mode={mode}>
+        <div role="group" aria-label="Inspector view" className="glass-surface glass-segmented mt-4 flex w-fit max-w-full flex-wrap gap-1 rounded-2xl p-1" data-echo-mode={mode}>
           {[['components', 'Components'], ['constraints', 'Packaging constraints']].map(([value, text]) => (
-            <button key={value} type="button" aria-pressed={mode === value} onClick={() => switchMode(value)} className={control(mode === value)}>
+            <GlassOption key={value} selected={mode === value} lensId="echo-mode-lens" onClick={() => switchMode(value)}>
               {text}
-            </button>
+            </GlassOption>
           ))}
         </div>
 
-        <div role="group" aria-label="Photo" className="mt-4 grid grid-cols-2 gap-2 lg:hidden">
+        <div role="group" aria-label="Photo" className="glass-surface glass-segmented mt-3 grid grid-cols-2 gap-1 rounded-2xl p-1 lg:hidden">
           {VIEWS.map((view) => (
-            <button key={view.id} type="button" aria-pressed={viewId === view.id} onClick={() => setViewId(view.id)} className={`${control(viewId === view.id)} justify-center`}>
+            <GlassOption key={view.id} selected={viewId === view.id} lensId="echo-photo-lens" onClick={() => setViewId(view.id)}>
               {view.label}
-            </button>
+            </GlassOption>
           ))}
         </div>
 
@@ -263,11 +264,11 @@ export default function EchoVisionPackaging() {
 
         {mode === 'constraints' ? (
           <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]" data-constraints>
-            <div role="group" aria-label="Packaging constraint" className="grid gap-2 self-start">
+            <div role="group" aria-label="Packaging constraint" className="glass-surface glass-segmented grid gap-1 self-start rounded-2xl p-1">
               {CONSTRAINTS.map((item) => (
-                <button key={item.id} type="button" aria-pressed={constraintId === item.id} aria-controls="echovision-constraint" onClick={() => pickConstraint(item.id)} className={`${control(constraintId === item.id)} justify-start text-left`}>
+                <GlassOption key={item.id} selected={constraintId === item.id} lensId="echo-constraint-lens" aria-controls="echovision-constraint" onClick={() => pickConstraint(item.id)} align="start">
                   {item.label}
-                </button>
+                </GlassOption>
               ))}
             </div>
             <div id="echovision-constraint" aria-live="polite" className="min-w-0 border-l-2 border-white/20 pl-4">
@@ -287,19 +288,20 @@ export default function EchoVisionPackaging() {
           </div>
         ) : (
         <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-          <div role="group" aria-label="Component" className="grid grid-cols-2 gap-2 self-start md:grid-cols-1">
+          <div role="group" aria-label="Component" className="glass-surface glass-segmented grid grid-cols-2 gap-1 self-start rounded-2xl p-1 md:grid-cols-1">
             {COMPONENTS.map((item) => (
-              <button
+              <GlassOption
                 key={item.id}
-                type="button"
-                aria-pressed={current === item.id}
+                selected={current === item.id}
+                lensId="echo-component-lens"
                 aria-controls="echovision-part-detail"
                 onClick={() => choose(item.id)}
                 data-visited={visited.includes(item.id)}
-                className={`${control(current === item.id)} justify-start ${visited.includes(item.id) ? 'border-dashed border-hud/60' : ''}`}
+                align="start"
+                className={visited.includes(item.id) && current !== item.id ? 'outline-1 -outline-offset-1 outline-dashed outline-hud/50' : ''}
               >
                 {item.label}
-              </button>
+              </GlassOption>
             ))}
           </div>
 

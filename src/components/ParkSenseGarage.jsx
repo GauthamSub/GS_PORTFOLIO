@@ -3,6 +3,7 @@ import { useInView } from 'framer-motion'
 import { control, slider } from '../lib/controls.js'
 import useDemoSlider, { through } from '../lib/useDemoSlider.js'
 import { DemoControls, TrackMarks } from './DemoSliderParts.jsx'
+import { GlassOption } from './LiquidGlass.jsx'
 import { ZONES, zoneOf } from '../lib/parksenseZones.js'
 import { CAR_LEN, parkingCarFaces } from '../lib/parkingCar.js'
 
@@ -542,17 +543,19 @@ export default function ParkSenseGarage() {
 
       {/* Camera: presets stay in reach; manual orbit sits in a disclosure
           (the scene itself also orbits by drag or arrow keys). */}
-      <div className="mt-4 flex flex-wrap items-start gap-2" role="group" aria-label="Camera">
-        {[
-          ['default', 'Overview'],
-          ['driver', 'Driver'],
-          ['overhead', 'Overhead'],
-          ['sensor', 'Sensor'],
-        ].map(([name, text]) => (
-          <button key={name} type="button" aria-pressed={preset === name} onClick={() => goTo(name)} className={btn(preset === name)}>
-            {text}
-          </button>
-        ))}
+      <div className="mt-4 flex flex-wrap items-start gap-2">
+        <div className="glass-surface glass-segmented grid grid-cols-2 gap-1 rounded-2xl p-1 sm:flex sm:flex-wrap" role="group" aria-label="Camera">
+          {[
+            ['default', 'Overview'],
+            ['driver', 'Driver'],
+            ['overhead', 'Overhead'],
+            ['sensor', 'Sensor'],
+          ].map(([name, text]) => (
+            <GlassOption key={name} selected={preset === name} lensId="garage-camera-lens" onClick={() => goTo(name)}>
+              {text}
+            </GlassOption>
+          ))}
+        </div>
         <details className="group" data-orbit>
           <summary className={`${btn(false)} list-none [&::-webkit-details-marker]:hidden`}>
             Rotate view <span aria-hidden="true" className="ml-2 text-ti-400 transition-transform group-open:rotate-90">›</span>
@@ -616,16 +619,18 @@ export default function ParkSenseGarage() {
       <div className="mt-5 grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">Miss an Echo · in the garage</p>
-          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Firmware">
-            {[
-              ['timeout', '30 ms timeout'],
-              ['blocking', '~1 s blocking wait'],
-            ].map(([id, text]) => (
-              <button key={id} type="button" aria-pressed={firmware === id} onClick={() => setFirmware(id)} className={btn(firmware === id)}>
-                {text}
-              </button>
-            ))}
-            <button type="button" onClick={missEcho} disabled={inspect} className={`${btn(false)} border-amber-300/60 text-amber-200 disabled:opacity-40`}>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div className="glass-surface glass-segmented flex max-w-full flex-wrap gap-1 rounded-2xl p-1" role="group" aria-label="Firmware">
+              {[
+                ['timeout', '30 ms timeout'],
+                ['blocking', '~1 s blocking wait'],
+              ].map(([id, text]) => (
+                <GlassOption key={id} selected={firmware === id} lensId="garage-firmware-lens" onClick={() => setFirmware(id)}>
+                  {text}
+                </GlassOption>
+              ))}
+            </div>
+            <button type="button" onClick={missEcho} disabled={inspect} className={`${btn(false)} rounded-xl border-amber-300/60 text-amber-200 disabled:opacity-40`}>
               Miss an Echo
             </button>
           </div>

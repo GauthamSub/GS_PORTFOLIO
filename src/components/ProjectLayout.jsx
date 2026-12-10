@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import { asset, experiences, misc } from '../data/experiences.js'
 import { thumbnail } from '../data/media.js'
+import { GlassLens } from './LiquidGlass.jsx'
 
 // Shared shell for every project subpage (Stark HUD theme), laid out as an
 // engineering spec sheet. The 3-bar menu, grid, and corner reticles come from
@@ -39,7 +40,7 @@ function Facts({ project, status }) {
   if (!cells.length || project.slug === 'drawings') return null
 
   return (
-    <dl aria-label="Project facts" className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-8 sm:pt-5" data-facts>
+    <dl aria-label="Project facts" className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4 sm:mt-7 sm:flex sm:flex-wrap sm:gap-x-8 sm:pt-5" data-facts>
       {cells.map(([term, value]) => (
         <div key={term} className="min-w-0 max-w-full">
           <dt className={label}>{term}</dt>
@@ -76,12 +77,13 @@ function NextLink({ project }) {
       <Link
         to={project.path}
         rel="next"
-        className="group inline-flex min-h-11 flex-col gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hud"
+        className="glass-surface glass-segmented glass-choice glass-focus group inline-grid min-w-[min(100%,17rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-2xl px-4 py-3.5"
       >
-        <span className={label}>Next project</span>
-        <span className="text-2xl font-medium tracking-[-0.01em] text-white transition-colors group-hover:text-hud">
-          {project.label} <span aria-hidden="true">→</span>
+        <span className="grid gap-1">
+          <span className={label}>Next project</span>
+          <span className="text-xl font-medium tracking-tight text-white">{project.label}</span>
         </span>
+        <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-white/5 text-hud motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5">→</span>
       </Link>
     </nav>
   )
@@ -95,14 +97,14 @@ export default function ProjectLayout({ project, contribution, status, result, t
   const following = next ?? (position >= 0 ? sequence[(position + 1) % sequence.length] : null)
 
   return (
-    <main className="reading-surface mx-auto min-h-svh max-w-5xl px-6 pb-24 pt-24 text-readout md:px-10 lg:pt-28">
+    <main className="reading-surface mx-auto min-h-svh max-w-5xl px-6 pb-24 pt-20 text-readout sm:pt-24 md:px-10 lg:pt-28">
 
-      <Link to={back.to} className="group inline-flex min-h-11 items-center gap-2 text-sm text-ti-300 transition-colors hover:text-hud">
-        <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
+      <Link to={back.to} className="glass-surface glass-segmented glass-choice glass-focus group inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium">
+        <span aria-hidden="true" className="text-[var(--glass-accent)] motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5">←</span>
         {back.label}
       </Link>
 
-      <header className="mt-6 sm:mt-10">
+      <header className="mt-4 sm:mt-8">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <div className="min-w-0 flex-1 basis-72">
             <p className={eyebrow}>{project.org}</p>
@@ -126,9 +128,9 @@ export default function ProjectLayout({ project, contribution, status, result, t
             </div>
           )}
         </div>
-        {brief && <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ti-100">{brief}</p>}
+        {brief && <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-ti-100 sm:mt-5 sm:text-lg">{brief}</p>}
         {contribution && (
-          <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-white sm:text-xl" data-contribution>{contribution}</p>
+          <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-white sm:mt-5 sm:text-xl" data-contribution>{contribution}</p>
         )}
       </header>
 
@@ -137,7 +139,7 @@ export default function ProjectLayout({ project, contribution, status, result, t
           browser moves both the scroll position and the keyboard starting
           point; every target carries a scroll-margin for the fixed header. */}
       {anchors.length > 1 && (
-        <nav aria-label="On this page" className="mt-5 max-w-full rounded-xl border border-white/10 bg-obsidian/65 p-1 sm:w-fit">
+        <nav aria-label="On this page" className="glass-surface glass-segmented mt-5 max-w-full rounded-2xl p-1 sm:w-fit">
           <ul className="grid grid-cols-2 gap-1 text-sm sm:flex sm:flex-wrap">
             {anchors.map(([id, text]) => {
               const target = `#${id}`
@@ -147,9 +149,10 @@ export default function ProjectLayout({ project, contribution, status, result, t
                   <a
                     href={target}
                     aria-current={current ? 'location' : undefined}
-                    className={`glass-focus flex min-h-11 items-center rounded-lg border px-2.5 transition-colors sm:px-3 ${current ? 'border-hud/25 bg-hud/10 text-hud' : 'border-transparent text-ti-100 hover:bg-white/5 hover:text-hud'}`}
+                    className="glass-choice glass-focus flex min-h-11 items-center rounded-xl px-3 font-medium"
                   >
-                    {text}
+                    {current && <GlassLens id={`jump-lens-${project.slug}`} />}
+                    <span className="glass-choice-label">{text}</span>
                   </a>
                 </li>
               )
@@ -159,7 +162,7 @@ export default function ProjectLayout({ project, contribution, status, result, t
       )}
 
       {indexControls && <div className="mt-8">{indexControls}</div>}
-      {primaryArtifact && <div className="mt-8">{primaryArtifact}</div>}
+      {primaryArtifact && <div className="mt-6 sm:mt-8">{primaryArtifact}</div>}
       <Findings result={result} team={team} />
 
       <div className="mt-12">{children}</div>
