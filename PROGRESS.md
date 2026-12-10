@@ -362,3 +362,12 @@ All collapsed by default in a shared `Explorer` (<details>, amber evidence kind 
 - EchoVision: "Components | Packaging constraints" toggle. Camera FOV clearance → camera aperture, Audio outlet path → speaker grille, Service / board access → bench board (phones switch photo). Each shows "Built · prototype, Feb–Mar 2026" (photo-documented) vs "Proposed next iteration · not built". No battery or wire paths. "Makeathon" not used: not in the project records.
 - Air Motor: features carry the inspector photos that show them; "See this feature · <view>" switches IMG_8644 / IMG_8647, gallery-only features (threaded openings, opposite-face hole entrances: IMG_8645) link to the photos. Per-part process notes from the manifest's operations field. #traveler: Drawings (no record) → Fabrication (done; mills, lathes, hand files, CNC across the set) → Inspection (no record) → Assembly (pending) → Run test + video (pending), plus a part / visible geometry / process-notes table.
 - Verified 1440x900, 390x844 (touch) and 390x844 reduced motion: keyboard opens each Explorer; recorder lost key + readout; IK links stay 1201/844 mm reachable and unreachable; CSV download 9 lines with correct header; constraint highlights; See-this-feature view switch; zero console errors / 4xx, no overflow. Build exit 0; no-undef + JSX import checks clean. context-mode MCP still down. Not pushed.
+
+## Liquid glass navigation - 2026-12-10
+Inspired by liquidglass.onemorethink.dev (that library is WebGL2 + beta deps; rebuilt in CSS/SVG instead, no new packages).
+- `LiquidGlass.jsx`: `GlassFilter` (SVG rim displacement map, per-channel dispersion, objectBoundingBox units so the map fits each surface) + `glare` pointer handler. Chromium gets `backdrop-filter: url(#lg-refract)` via `html[data-glass=refract]`; Safari/Firefox keep blur+saturate frost.
+- `.glass` / `.glass-dark` / `.glass-lens` in index.css; theme vars `--glass-*` driven by `hud` in RootLayout (flip 0.4–0.6, same as old button).
+- `GlassDock.jsx`: md+ centered pill (Work · Skills · Drawings · About | Résumé ↗), active from scroll position on Home / route elsewhere, spring `layoutId` lens that refracts labels it passes.
+- Menu button → glass circle with press squish; drawer → floating rounded glass sheet (spring in), inner scroller.
+- Top fade band now phones only; from md up content passes under the glass.
+- Verified 1440x900 (light hero, dark hub, lens Work→Skills, drawer) + 390x844: zero console errors. Build exit 0. Not committed.
