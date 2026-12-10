@@ -10,7 +10,7 @@ const tests = [
 
 export default function MarionIterations() {
   return (
-    <div className="border border-white/10 bg-[#0B111C] p-5 sm:p-8" data-marion-iterations>
+    <div className="glass-panel p-5 sm:p-8" data-marion-iterations>
       <h3 className="text-2xl font-medium text-white">Teaching universal testing machine</h3>
       <p className="mt-3 font-mono text-sm text-ti-300">5+ SolidWorks design iterations · 3+ material-test types</p>
       <p className="mt-4 max-w-[65ch] leading-relaxed text-ti-300">I refined an educational testing machine around loading requirements, manufacturability, and lab constraints. The resume records the design scope; the research report covers test principles and early team concepts.</p>

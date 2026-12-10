@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { MotionConfig, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
 import NavMenu from './NavMenu.jsx'
@@ -6,7 +6,7 @@ import BrandMark from './BrandMark.jsx'
 import HudBackdrop from './HudBackdrop.jsx'
 import RouteMetadata from './RouteMetadata.jsx'
 import GlassDock, { useActiveQuickLink } from './GlassDock.jsx'
-import { GlassFilter } from './LiquidGlass.jsx'
+import { GlassFilter, useGlassPointer } from './LiquidGlass.jsx'
 
 // Every full page load gets the history key "default", so by default all
 // loads in a tab share one saved scroll position, and a saved position beats
@@ -21,6 +21,8 @@ const scrollKey = ({ key, pathname, hash }) =>
 // Home drives it from scroll; every other route sits at 1.
 export default function RootLayout() {
   const { pathname } = useLocation()
+  const rootRef = useRef(null)
+  useGlassPointer(rootRef)
   const activeQuickLink = useActiveQuickLink()
   const hud = useMotionValue(pathname === '/' ? 0 : 1)
   const [darkNavigation, setDarkNavigation] = useState(() => hud.get() >= 0.5)
@@ -42,6 +44,7 @@ export default function RootLayout() {
     <MotionConfig reducedMotion="user">
       <RouteMetadata />
       <motion.div
+        ref={rootRef}
         style={{ backgroundColor }}
         data-navigation-tone={pathname !== '/' || darkNavigation ? 'dark' : 'light'}
         className="relative isolate min-h-svh"

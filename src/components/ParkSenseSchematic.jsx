@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import AnnotatedFigure from './AnnotatedFigure.jsx'
-import { control } from '../lib/controls.js'
+import { GlassOption } from './LiquidGlass.jsx'
 
 // Wiring diagram beside the built prototype. Picking a component outlines it
 // in both. Pin assignments are the ones in the prototype report and its sketch.
@@ -65,7 +65,7 @@ export default function ParkSenseSchematic() {
   const part = parts.find((item) => item.id === selected)
 
   return (
-    <div id="parksense-schematic" className="min-w-0 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-parksense-schematic>
+    <div id="parksense-schematic" className="min-w-0 scroll-mt-28 glass-panel p-5 sm:p-6 lg:scroll-mt-32" data-parksense-schematic>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Annotated schematic</h3>
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">
@@ -78,18 +78,17 @@ export default function ParkSenseSchematic() {
         {['hcsr04', 'arduino', 'matrix', 'servo'].map((id, index) => <li key={id} className="flex items-center gap-2">{index > 0 && <span aria-hidden="true" className="text-ti-400">→</span>}<span className={selected === id ? 'text-white' : ''}>{parts.find(item => item.id === id).label}</span></li>)}
       </ol>
 
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Circuit components">
+      <div className="glass-surface glass-segmented mt-5 flex w-fit max-w-full flex-wrap gap-1 rounded-2xl p-1" role="group" aria-label="Circuit components">
         {parts.map((item) => (
-          <button
+          <GlassOption
             key={item.id}
-            type="button"
-            aria-pressed={selected === item.id}
+            selected={selected === item.id}
+            lensId="circuit-component-lens"
             aria-controls="parksense-part-detail"
             onClick={() => setSelected(item.id)}
-            className={control(selected === item.id)}
           >
             {item.label}
-          </button>
+          </GlassOption>
         ))}
       </div>
 

@@ -183,7 +183,7 @@ function MissingEcho() {
 // Placeholder while the garage chunk loads: same frame, no motion.
 function GarageLoading() {
   return (
-    <div className="mt-5 flex aspect-[8/5] w-full items-center justify-center border border-white/10 bg-[#070e18] font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300">
+    <div className="mt-5 flex aspect-[8/5] w-full items-center justify-center glass-panel font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300">
       Loading garage…
     </div>
   )
@@ -194,7 +194,7 @@ export default function ParkSenseSimulator() {
   const [mode, setMode] = useState(() => (window.location.hash === '#timeout-demo' ? 'echo' : 'distance'))
 
   return (
-    <div id="timeout-demo" className="min-w-0 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-parksense-simulator>
+    <div id="timeout-demo" className="min-w-0 scroll-mt-28 glass-panel p-5 sm:p-6 lg:scroll-mt-32" data-parksense-simulator>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Garage parking simulator</h3>
         <EvidenceTag kind="model">

@@ -104,7 +104,7 @@ export default function DeadboltInspector() {
   const part = parts.find((item) => item.id === selected)
 
   return (
-    <div className="min-w-0 border border-white/10 bg-[#0B111C] p-5 sm:p-6" data-deadbolt-inspector>
+    <div className="glass-panel min-w-0 p-5 sm:p-6" data-deadbolt-inspector>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Deadbolt lock: assembly inspection</h3>
         <span className="border border-dashed border-amber-300/70 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-amber-200">
@@ -181,7 +181,7 @@ export default function DeadboltInspector() {
       </div>
 
       <div id="deadbolt-part" className="mt-6 grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <figure className="min-w-0 border border-white/[0.08]">
+        <figure className="glass-panel min-w-0">
           <a
             href={asset(part.pdf)}
             target="_blank"

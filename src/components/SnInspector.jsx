@@ -168,7 +168,7 @@ export default function SnInspector() {
   const btn = control
 
   return (
-    <section className="border border-white/10 bg-[#0B111C] p-4 sm:p-5" aria-labelledby="sn-heading" data-sn-inspector>
+    <section className="glass-panel p-4 sm:p-5" aria-labelledby="sn-heading" data-sn-inspector>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="sn-heading" className="text-xl text-white">Specimen and S–N chart, linked</h3>
         <EvidenceTag kind="measured">Measured · 6061-T6 · R = −1 · 8 of 14 tests tabulated</EvidenceTag>

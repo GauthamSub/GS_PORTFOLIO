@@ -35,8 +35,8 @@ function DrawingCard({ item, order }) {
   ]
   return (
     <article className="h-full min-w-0">
-      <a href={asset(item.original)} target="_blank" rel="noreferrer" className="block rounded-sm bg-[#F4F6F8] p-3 ring-1 ring-white/10 transition hover:ring-hud/60" aria-label={`Open original: ${item.title}`}>
-        <img src={asset(thumbnail(item.image))} alt={item.title} loading="lazy" className="h-56 w-full object-contain" />
+      <a href={asset(item.original)} target="_blank" rel="noreferrer" className="glass-panel glass-focus block p-2" aria-label={`Open original: ${item.title}`}>
+        <img src={asset(thumbnail(item.image))} alt={item.title} loading="lazy" className="h-56 w-full rounded-xl bg-[#F4F6F8] object-contain" />
       </a>
       <div className="pt-5">
         {order && <p className="mb-1 font-mono text-xs text-ti-400">Sheet {order} of 3</p>}
@@ -70,7 +70,7 @@ export default function DrawingLibrary() {
   const controls = (
     <section aria-label="Drawing search and filters">
       <label htmlFor="drawing-search" className="block text-sm font-medium text-ti-300">Search drawings and captions</label>
-      <input id="drawing-search" ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try sampling, deadbolt, enclosure…" className="glass-focus mt-2 min-h-12 w-full rounded-xl border border-white/15 bg-obsidian px-3.5 text-readout placeholder:text-ti-400/80" />
+      <input id="drawing-search" ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try sampling, deadbolt, enclosure…" className="glass-field glass-focus mt-2 min-h-12 w-full px-3.5 placeholder:text-ti-400/80" />
       <div role="group" aria-label="Filter drawings" className="glass-surface glass-segmented mt-3 grid grid-cols-2 gap-1 rounded-2xl p-1 min-[375px]:flex min-[375px]:w-fit min-[375px]:flex-wrap">
         {filters.map((name) => (
           <button

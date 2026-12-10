@@ -161,7 +161,7 @@ export default function RockerBogie() {
 
   return (
     <div ref={figureRef} className="min-w-0" data-rocker-bogie>
-      <div className="overflow-hidden rounded-sm border border-white/10 bg-obsidian">
+      <div className="glass-panel overflow-hidden p-1">
         <svg
           viewBox="-130 -122 260 148"
           role="img"

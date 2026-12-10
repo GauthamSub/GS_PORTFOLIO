@@ -53,7 +53,7 @@ export default function BeamSection() {
   const state = Math.abs(sigma) < 0.05 ? 'neutral axis' : sigma > 0 ? 'tension' : 'compression'
 
   return (
-    <section ref={sectionRef} id="section-stress" aria-labelledby="section-stress-heading" className="mt-8 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-beam-section>
+    <section ref={sectionRef} id="section-stress" aria-labelledby="section-stress-heading" className="mt-8 scroll-mt-28 glass-panel p-5 sm:p-6 lg:scroll-mt-32" data-beam-section>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="section-stress-heading" className="text-xl text-white">Why one revolution is one cycle</h3>
         <EvidenceTag kind="model">Conceptual model · not test data</EvidenceTag>

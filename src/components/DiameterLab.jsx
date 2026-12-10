@@ -44,7 +44,7 @@ export default function DiameterLab({ theta }) {
             id={ids.test}
             value={testId}
             onChange={(e) => setTestId(Number(e.target.value))}
-            className="mt-1 block min-h-11 w-full border border-white/20 bg-obsidian px-3 text-[15px] text-white focus:border-hud focus:outline-2 focus:outline-hud md:min-h-9"
+            className="mt-1 block min-h-11 w-full glass-field glass-focus px-3 text-[15px] text-white focus:border-hud focus:outline-2 focus:outline-hud md:min-h-9"
           >
             {byCycles.map((t) => (
               <option key={t.id} value={t.id}>

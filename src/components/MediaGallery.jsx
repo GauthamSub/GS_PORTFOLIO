@@ -74,7 +74,7 @@ export function Lightbox({ image, position, onClose, onPrevious, onNext, multipl
             <button type="button" onClick={onClose} className={button}>Close <span className="text-ti-300">Esc</span></button>
           </div>
           <figure className="flex min-h-0 w-full flex-1 flex-col gap-3">
-            <div ref={viewport} tabIndex={0} aria-label="Image viewport; scroll to pan when zoomed" className="min-h-0 flex-1 overflow-auto border border-white/10" style={{ cursor: zoom > 1 ? 'grab' : 'default' }}
+            <div ref={viewport} tabIndex={0} aria-label="Image viewport; scroll to pan when zoomed" className="glass-panel glass-focus min-h-0 flex-1 overflow-auto" style={{ cursor: zoom > 1 ? 'grab' : 'default' }}
               onPointerDown={(event) => {
                 if (zoom <= 1 || event.pointerType !== 'mouse') return
                 drag.current = [event.clientX, event.clientY, event.currentTarget.scrollLeft, event.currentTarget.scrollTop]
@@ -132,24 +132,24 @@ export default function MediaGallery({ images, compact = false }) {
           return (
             <figure
               key={image.src}
-              className={`group min-w-0 border border-white/[0.08] bg-[#0B111C] transition-colors hover:border-hud/40 ${wide ? 'sm:col-span-2' : ''}`}
+              className={`glass-panel group min-w-0 ${wide ? 'sm:col-span-2' : ''}`}
             >
               <button
                 type="button"
                 onClick={() => setOpenIndex(i)}
                 aria-label={`Enlarge: ${image.alt}`}
-                className="relative block w-full cursor-zoom-in p-3"
+                className="glass-focus relative block w-full cursor-zoom-in rounded-[inherit] p-3"
               >
                 <img
                   src={asset(image.previewSrc || thumbnail(image.src))}
                   alt={image.alt}
                   loading="lazy"
                   style={matte(image)}
-                  className={`w-full object-contain ${compact ? 'h-48' : wide ? 'h-72 sm:h-[26rem]' : 'h-64 sm:h-72'}`}
+                  className={`w-full rounded-xl object-contain ${compact ? 'h-48' : wide ? 'h-72 sm:h-[26rem]' : 'h-64 sm:h-72'}`}
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute right-5 top-5 border border-white/15 bg-obsidian/85 px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+                  className="glass-surface pointer-events-none absolute right-5 top-5 rounded-full px-2.5 py-1 font-mono text-[11px] text-ti-300 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
                 >
                   Enlarge
                 </span>

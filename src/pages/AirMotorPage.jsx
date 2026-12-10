@@ -32,7 +32,7 @@ function Traveler() {
         role="region"
         aria-label="Manufacturing process table"
         tabIndex={0}
-        className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hud"
+        className="glass-panel glass-focus overflow-x-auto px-3"
       >
         <table className="w-full min-w-[34rem] border-collapse text-left text-[14px]">
           <caption className="sr-only">Each component: visible geometry and process notes</caption>
@@ -65,7 +65,7 @@ function RunVideo({ video }) {
         <h2 id="air-motor-run" className="text-2xl text-white">Air motor bench run</h2>
         <span className="font-mono text-xs text-ti-400">{video.duration} s · Shop footage</span>
       </div>
-      <figure className="grid gap-5 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <figure className="glass-panel grid gap-5 p-3 sm:p-4 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
         <video
           controls
           playsInline
@@ -75,7 +75,7 @@ function RunVideo({ video }) {
           height={video.height}
           aria-labelledby="air-motor-run"
           aria-describedby="air-motor-run-caption"
-          className="block h-auto w-full rounded-sm border border-white/15 bg-obsidian"
+          className="block h-auto w-full rounded-xl bg-obsidian"
         >
           <source src={asset(video.src)} type="video/mp4" />
           <track kind="captions" src={asset(video.captions)} srcLang="en" label="English" />

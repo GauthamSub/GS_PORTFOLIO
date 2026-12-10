@@ -47,7 +47,7 @@ export default function MachineShopInspector() {
           </button>
         </div>
 
-        <div className="flex items-center justify-center border border-white/10 bg-[#0B111C] p-2 [--frame:62svh] sm:p-3 lg:[--frame:calc(min(74svh,680px)-1.5rem-2px)]">
+        <div className="flex items-center justify-center glass-panel p-2 [--frame:62svh] sm:p-3 lg:[--frame:calc(min(74svh,680px)-1.5rem-2px)]">
           <div className="relative" style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc(var(--frame) * ${w} / ${h}))` }}>
             <img
               key={view.id}
@@ -100,9 +100,7 @@ export default function MachineShopInspector() {
                   data-index={i}
                   aria-pressed={on}
                   onClick={() => setPartId(item.id)}
-                  className={`flex min-h-11 w-full items-center gap-3 border px-3 py-2 text-left text-sm leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hud sm:text-[15px] ${
-                    on ? 'border-hud bg-hud/10 text-white' : 'border-white/10 text-ti-100 hover:border-hud/60'
-                  }`}
+                  className={`glass-control glass-focus flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm leading-snug sm:text-[15px] ${on ? 'glass-control-active' : ''}`}
                 >
                   <span className={`font-mono text-xs ${on ? 'text-hud' : 'text-ti-400'}`}>{item.number}</span>
                   {item.label}

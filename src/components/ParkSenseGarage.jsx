@@ -472,18 +472,18 @@ export default function ParkSenseGarage() {
           {echoActive ? <span className="text-amber-300">— —</span> : <output htmlFor={sliderId}>{d}</output>}
           <span className="ml-2 text-sm text-ti-300">{echoActive ? 'no echo' : 'cm'}</span>
         </p>
-        <span className="border px-3 py-1.5 font-mono text-xs tracking-[0.08em]" style={{ color: z.color, borderColor: z.color }} data-parksense-state>
+        <span className="glass-control rounded-full px-3 py-1.5 font-mono text-xs tracking-[0.08em]" style={{ color: z.color, borderColor: z.color }} data-parksense-state>
           {z.label}
         </span>
       </div>
 
-      <div ref={stage} className="relative mt-3">
+      <div ref={stage} className="glass-panel relative mt-3 p-1.5">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
           tabIndex={0}
           aria-label={`Garage, front-in parking: the car's headlights and grille face the wall sensor. Distance ${reading}. ${z.label}. Barrier ${z.angle} degrees. Drag or use arrow keys to rotate the view.`}
-          className="block w-full cursor-grab touch-pan-y select-none rounded-sm border border-white/10 bg-[radial-gradient(ellipse_at_50%_30%,#142435,#070e18_76%)] outline-none focus-visible:border-hud active:cursor-grabbing"
+          className="glass-focus block w-full cursor-grab touch-pan-y select-none rounded-[14px] bg-[radial-gradient(ellipse_at_50%_30%,#142435,#070e18_76%)] active:cursor-grabbing"
           {...pointer}
         >
           <defs>
@@ -661,8 +661,8 @@ export default function ParkSenseGarage() {
                   key={key}
                   type="button"
                   onClick={() => press(key)}
-                  className={`h-11 w-11 cursor-pointer border font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-hud md:h-9 md:w-9 ${
-                    flash ? (keyLog.ok ? 'border-green-400 bg-green-400/20 text-white' : 'border-red-400 bg-red-400/20 text-red-200') : 'border-white/20 text-readout hover:border-hud'
+                  className={`glass-control glass-focus h-11 w-11 cursor-pointer font-mono text-sm md:h-9 md:w-9 ${
+                    flash ? (keyLog.ok ? 'border-green-400 bg-green-400/20 text-white' : 'border-red-400 bg-red-400/20 text-red-200') : ''
                   }`}
                 >
                   {key}

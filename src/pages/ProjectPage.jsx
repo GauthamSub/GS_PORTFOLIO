@@ -85,7 +85,7 @@ function TradeOff({ tradeoff: [kind, title, text] }) {
 
 function PdfArtifact({ document: [href, label] }) {
   return (
-    <div>
+    <div className="glass-panel p-4 sm:p-6">
       <h3 className="text-xl text-white">{label}</h3>
       <a href={asset(href)} target="_blank" rel="noreferrer" className="mt-4 inline-block text-hud underline underline-offset-4">
         Open engineering document (PDF)
@@ -166,14 +166,14 @@ export default function ProjectPage({ project }) {
             <p className="mb-6 max-w-[65ch] leading-relaxed text-ti-300">{details.mediaNote}</p>
           )}
           {hasDocuments && (
-            <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+            <ul className="glass-panel divide-y divide-white/[0.08] p-1.5">
               {details.documents.map(([href, label, note]) => (
                 <li key={href}>
                   <a
                     href={asset(href)}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 py-4 text-white"
+                    className="glass-choice glass-focus group flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 rounded-[14px] px-3.5 py-4"
                   >
                     <span className="min-w-0">
                       <span className="transition-colors group-hover:text-hud">{label}</span>

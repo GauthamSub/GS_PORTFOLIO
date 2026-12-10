@@ -97,7 +97,7 @@ export default function ProjectLayout({ project, contribution, status, result, t
   const following = next ?? (position >= 0 ? sequence[(position + 1) % sequence.length] : null)
 
   return (
-    <main className="reading-surface mx-auto min-h-svh max-w-5xl px-6 pb-24 pt-20 text-readout sm:pt-24 md:px-10 lg:pt-28">
+    <main className="project-glass reading-surface mx-auto min-h-svh max-w-5xl px-6 pb-24 pt-20 text-readout sm:pt-24 md:px-10 lg:pt-28">
 
       <Link to={back.to} className="glass-surface glass-segmented glass-choice glass-focus group inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-medium">
         <span aria-hidden="true" className="text-[var(--glass-accent)] motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5">←</span>

@@ -47,7 +47,7 @@ function Entry({ entry }) {
   return (
     <article id={entry.id} className="grid min-w-0 scroll-mt-28 grid-cols-[6.5rem_minmax(0,1fr)] gap-5 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
       {entry.image
-        ? <span className={`block aspect-[4/3] overflow-hidden rounded-sm ring-1 ring-white/10 ${entry.light ? 'bg-[#F4F6F8] p-1.5' : ''}`}><img src={asset(thumbnail(entry.image))} alt={entry.alt} loading="lazy" style={entry.position ? { objectPosition: entry.position } : undefined} className={`h-full w-full ${entry.light ? 'object-contain' : 'object-cover'}`} /></span>
+        ? <span className="glass-panel block aspect-[4/3] overflow-hidden rounded-2xl p-1"><img src={asset(thumbnail(entry.image))} alt={entry.alt} loading="lazy" style={entry.position ? { objectPosition: entry.position } : undefined} className={`h-full w-full rounded-xl ${entry.light ? 'bg-[#F4F6F8] object-contain' : 'object-cover'}`} /></span>
         : <span aria-hidden="true" />}
       <div className="min-w-0">
         <h2 className="text-lg text-white">{entry.title} <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">{entry.scope}</span></h2>

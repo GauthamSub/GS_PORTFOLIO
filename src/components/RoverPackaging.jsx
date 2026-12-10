@@ -189,7 +189,7 @@ function Reach() {
 
   return (
     <div className="min-w-0" data-reach>
-      <svg viewBox="-150 -150 300 300" role="img" aria-label={`Planar reach envelope from ${(L1 - L2).toFixed(1)} to ${(L1 + L2).toFixed(1)} millimetres. Tool tip ${Math.round(reach)} millimetres from the shoulder.`} className="mx-auto block w-full max-w-[22rem] rounded-sm border border-white/10 bg-[#101D2A]">
+      <svg viewBox="-150 -150 300 300" role="img" aria-label={`Planar reach envelope from ${(L1 - L2).toFixed(1)} to ${(L1 + L2).toFixed(1)} millimetres. Tool tip ${Math.round(reach)} millimetres from the shoulder.`} className="glass-panel mx-auto block w-full max-w-[22rem]">
         <circle r={(L1 + L2) * S} fill="#162B3A" stroke="#587B90" strokeWidth=".8" strokeDasharray="3 3" />
         <circle r={(L1 - L2) * S} fill="#101D2A" stroke="#587B90" strokeWidth=".8" strokeDasharray="3 3" />
         <path d={`M-145 0H145M0 -145V145`} stroke="#91A8B6" strokeOpacity="0.25" />
@@ -242,7 +242,7 @@ export default function RoverPackaging() {
   const mechanism = active === 'arm' || active === 'suspension'
 
   return (
-    <section id="packaging-review" className="mb-8 scroll-mt-28 rounded-xl border border-white/10 bg-[#0B111C] p-4 sm:p-5 lg:scroll-mt-32" aria-labelledby="packaging-review-heading" data-rover-packaging data-active={active}>
+    <section id="packaging-review" className="mb-8 scroll-mt-28 glass-panel p-4 sm:p-5 lg:scroll-mt-32" aria-labelledby="packaging-review-heading" data-rover-packaging data-active={active}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="packaging-review-heading" className="text-xl text-white">Subsystem packaging review</h3>
         <EvidenceTag kind="model">Conceptual geometry · derived from PDR drawings</EvidenceTag>

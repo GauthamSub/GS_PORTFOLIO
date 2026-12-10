@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import AnnotatedFigure from './AnnotatedFigure.jsx'
 import { control, slider } from '../lib/controls.js'
+import { GlassOption } from './LiquidGlass.jsx'
 
 // One object, three views: the ParkSense stop arm as linework, as CAD, and
 // working. The linework is a kinematic sketch, not a dimensioned drawing: the
@@ -162,23 +163,22 @@ export default function StopArmViews() {
   const selected = features.find((item) => item.id === feature)
 
   return (
-    <div id="stop-arm" className="min-w-0 scroll-mt-28 border border-white/10 bg-[#0B111C] p-5 sm:p-6 lg:scroll-mt-32" data-stoparm-views>
+    <div id="stop-arm" className="min-w-0 scroll-mt-28 glass-panel p-5 sm:p-6 lg:scroll-mt-32" data-stoparm-views>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-mono text-sm text-white">Stop arm: one object, three views</h3>
         <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ti-400">SG90 barrier arm</span>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="View of the stop arm">
+      <div className="glass-surface glass-segmented mt-5 flex w-fit max-w-full flex-wrap gap-1 rounded-2xl p-1" role="group" aria-label="View of the stop arm">
         {tabs.map(([id, text]) => (
-          <button
+          <GlassOption
             key={id}
-            type="button"
-            aria-pressed={tab === id}
+            selected={tab === id}
+            lensId="stop-arm-view-lens"
             onClick={() => setTab(id)}
-            className={control(tab === id)}
           >
             {text}
-          </button>
+          </GlassOption>
         ))}
       </div>
 

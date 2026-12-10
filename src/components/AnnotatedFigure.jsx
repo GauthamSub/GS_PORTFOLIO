@@ -14,10 +14,10 @@ import { thumbnail } from '../data/media.js'
 // the tab order); callers render the real, labelled buttons next to the figure.
 export default function AnnotatedFigure({ image, regions, selected, onSelect, caption }) {
   return (
-    <figure className="min-w-0 bg-[#0B111C]">
+    <figure className="glass-panel min-w-0">
       <div className="p-3">
         <div
-          className="relative overflow-hidden"
+          className="relative overflow-hidden rounded-xl"
           style={image.lightMatte ? { backgroundColor: '#F4F6F8' } : undefined}
         >
           <img src={asset(thumbnail(image.src))} alt={image.alt} loading="lazy" className="block h-auto w-full" />
@@ -48,7 +48,7 @@ export default function AnnotatedFigure({ image, regions, selected, onSelect, ca
                     // Tag above the box; below it near the top edge; inside it
                     // when the box runs nearly the full height of the image.
                     <span
-                      className={`absolute left-[-2px] whitespace-nowrap bg-hud px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-obsidian ${
+                      className={`pointer-events-none absolute left-[-2px] whitespace-nowrap rounded-md bg-cyan-200 px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-obsidian ${
                         top > 14 ? 'bottom-full' : top + height < 86 ? 'top-full' : 'top-[-2px]'
                       }`}
                     >

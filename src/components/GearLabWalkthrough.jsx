@@ -23,7 +23,7 @@ export default function GearLabWalkthrough() {
     </div>
     {/* Conceptual companion to the measured S-N data: what one load cycle is */}
     <BeamSection />
-    <section className="mt-8 rounded-xl border border-white/10 bg-[#0B111C] p-4 sm:p-6" aria-labelledby="lab-sequence-heading">
+    <section className="mt-8 glass-panel p-4 sm:p-6" aria-labelledby="lab-sequence-heading">
       <h3 id="lab-sequence-heading" className="text-xl text-white">From specimen to fracture surface</h3>
       <ol className="glass-surface glass-segmented mt-4 grid max-w-xl grid-cols-2 gap-1 rounded-2xl p-1" aria-label="Four-step lab sequence">
         {stages.map((item, index) => <li key={item.id}>

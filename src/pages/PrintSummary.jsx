@@ -14,7 +14,7 @@ export default function PrintSummary() {
   return (
     <ProjectLayout project={project}>
       <div className="summary-print-actions mb-7 flex flex-wrap items-center gap-5">
-        <button type="button" onClick={() => window.print()} className="min-h-11 border border-hud px-4 font-mono text-sm text-hud hover:bg-hud/10">Print / Save PDF</button>
+        <button type="button" onClick={() => window.print()} className="glass-control glass-control-active glass-focus min-h-11 cursor-pointer px-4 font-mono text-sm">Print / Save PDF</button>
         <p className="text-sm text-ti-300">One US Letter page. Disable browser headers and footers for a clean sheet.</p>
       </div>
       <article className="print-sheet">

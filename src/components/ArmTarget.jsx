@@ -124,7 +124,7 @@ export default function ArmTarget() {
               onKeyDown={(event) => {
                 if (event.key === 'Enter') event.currentTarget.blur()
               }}
-              className="mt-1 block min-h-11 w-full border border-white/20 bg-obsidian px-3 text-[15px] tabular-nums text-white focus:border-hud focus:outline-2 focus:outline-hud md:min-h-9"
+              className="mt-1 block min-h-11 w-full glass-field glass-focus px-3 text-[15px] tabular-nums text-white focus:border-hud focus:outline-2 focus:outline-hud md:min-h-9"
             />
           </label>
         ))}

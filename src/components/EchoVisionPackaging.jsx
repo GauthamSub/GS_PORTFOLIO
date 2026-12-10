@@ -110,9 +110,9 @@ function Frame({ view, current, visited, annotate, onSelect }) {
   const marked = COMPONENTS.filter((item) => item[view.id].shape)
 
   return (
-    <figure className="min-w-0" data-echo-frame={view.id}>
+    <figure className="glass-panel min-w-0 p-2.5" data-echo-frame={view.id}>
       {/* 16:10 box with the 16:10 derivative: image, shapes and labels share one coordinate system */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-obsidian">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-obsidian">
         <img src={asset(view.src)} alt={view.alt} width={w} height={h} loading="lazy" className={`absolute inset-0 h-full w-full object-contain ${view.rotate180 ? 'rotate-180' : ''}`} />
         {annotate && (
           <>
@@ -223,7 +223,7 @@ export default function EchoVisionPackaging() {
 
   return (
     <section className="min-w-0" data-echovision-packaging aria-labelledby="packaging-heading">
-      <div className="rounded-xl border border-white/10 bg-[#0B111C] p-4 sm:p-5">
+      <div className="glass-panel p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="packaging-heading" className="text-xl text-white">Enclosure &amp; bench electronics</h3>
           <div className="flex flex-wrap gap-2">

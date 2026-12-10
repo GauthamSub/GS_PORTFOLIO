@@ -61,3 +61,62 @@ export function GlassOption({ selected, lensId, children, align = 'center', clas
     </button>
   )
 }
+
+// One delegated listener for the project surfaces, with no React renders on hover.
+export function useGlassPointer(ref) {
+  useEffect(() => {
+    const root = ref.current
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const targets = '.glass-panel, .glass-control:not(:disabled), .glass-field:not(:disabled), .project-glass :is(.glass-choice, .glass-surface):not(:disabled)'
+    let active = null
+    let frame = 0
+
+    function clear() {
+      cancelAnimationFrame(frame)
+      frame = 0
+      if (active) active.removeAttribute('data-glass-hover')
+      active = null
+    }
+
+    function move(event) {
+      if (motion.matches || event.pointerType !== 'mouse' || event.buttons || !(event.target instanceof Element)) return
+      const surface = event.target.closest(targets)
+      if (surface !== active) {
+        clear()
+        active = surface
+      }
+      if (!surface) return
+      const { clientX, clientY } = event
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (!root.contains(surface)) return clear()
+        const box = surface.getBoundingClientRect()
+        if (!box.width || !box.height) return
+        const percent = (offset, size) => `${Math.max(0, Math.min(100, 100 * offset / size)).toFixed(1)}%`
+        surface.style.setProperty('--glass-pointer-x', percent(clientX - box.left, box.width))
+        surface.style.setProperty('--glass-pointer-y', percent(clientY - box.top, box.height))
+        surface.setAttribute('data-glass-hover', '')
+      })
+    }
+
+    function leave(event) {
+      if (active && !active.contains(event.relatedTarget)) clear()
+    }
+
+    root.addEventListener('pointermove', move, { passive: true })
+    root.addEventListener('pointerup', move, { passive: true })
+    root.addEventListener('pointerout', leave, { passive: true })
+    root.addEventListener('pointerdown', clear, { passive: true })
+    root.addEventListener('pointercancel', clear, { passive: true })
+    motion.addEventListener('change', clear)
+    return () => {
+      clear()
+      root.removeEventListener('pointermove', move)
+      root.removeEventListener('pointerup', move)
+      root.removeEventListener('pointerout', leave)
+      root.removeEventListener('pointerdown', clear)
+      root.removeEventListener('pointercancel', clear)
+      motion.removeEventListener('change', clear)
+    }
+  }, [ref])
+}

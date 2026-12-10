@@ -715,6 +715,96 @@ button.glass-choice {
   box-shadow: inset 2px 0 var(--glass-selection-rim);
 }
 
+@property --project-glass-glow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:is(.glass-panel, .glass-control, .glass-field, .project-glass :is(.glass-choice, .glass-surface)) {
+  --project-glass-glow: 0;
+  --project-glint-width: 8rem;
+  --project-glint-height: 4.5rem;
+  --glass-pointer-x: 50%;
+  --glass-pointer-y: 35%;
+  --project-glint: radial-gradient(
+    ellipse var(--project-glint-width) var(--project-glint-height)
+      at var(--glass-pointer-x) var(--glass-pointer-y),
+    rgb(174 229 249 / var(--project-glass-glow)),
+    transparent 100%
+  );
+  transition: --project-glass-glow 230ms ease, scale 250ms cubic-bezier(0.25, 1.45, 0.45, 1),
+    border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.glass-panel {
+  --project-glint-width: 20rem;
+  --project-glint-height: 14rem;
+}
+
+@layer components {
+  .glass-panel {
+    border: 1px solid rgb(166 203 227 / 0.17);
+    border-radius: 1.25rem;
+    background:
+      var(--project-glint),
+      linear-gradient(152deg, rgb(113 161 192 / 0.12), transparent 50%),
+      rgb(11 18 30 / 0.92);
+    box-shadow: inset 0 1px rgb(224 248 255 / 0.09), 0 14px 36px -27px #02050a;
+  }
+
+  .glass-control,
+  .glass-field {
+    border: 1px solid var(--glass-rim);
+    border-radius: 0.75rem;
+    background: var(--project-glint), linear-gradient(155deg, var(--glass-highlight), transparent 80%), var(--glass-base);
+    box-shadow: inset 0 1px var(--glass-highlight);
+    color: var(--glass-text);
+  }
+
+  .glass-control-active {
+    border-color: var(--glass-selection-rim);
+    background-color: var(--glass-selection);
+    color: var(--glass-accent);
+  }
+
+  .glass-field {
+    background-color: #0a111d;
+  }
+}
+
+.project-glass .glass-choice:not(.glass-surface) {
+  background-image: var(--project-glint);
+}
+
+.project-glass .glass-surface,
+.project-glass .glass-choice-lens {
+  background-image: var(--project-glint), linear-gradient(155deg, var(--glass-highlight), transparent 78%);
+}
+
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glass-panel[data-glass-hover] {
+    --project-glass-glow: 0.105;
+    border-color: rgb(168 219 242 / 0.32);
+  }
+
+  :is(.glass-field, .glass-control, .project-glass :is(.glass-choice, .glass-surface))[data-glass-hover] {
+    --project-glass-glow: 0.22;
+  }
+
+  .glass-control[data-glass-hover] {
+    border-color: var(--glass-selection-rim);
+  }
+
+  :is(.glass-control, .project-glass button.glass-choice)[data-glass-hover]:not(:active) {
+    scale: 1.035;
+  }
+
+  :is(.glass-control, .project-glass button.glass-choice):active:not(:disabled) {
+    scale: 0.975;
+  }
+}
+
 .glass-navigation {
   --glass-launch-base: var(--glass-base);
   --glass-launch-rim: var(--glass-rim);
@@ -910,6 +1000,7 @@ button.glass-choice {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :is(.glass-panel, .glass-control, .glass-field, .project-glass :is(.glass-choice, .glass-surface)),
   .glass-trigger,
   .glass-menu-glyph path,
   .glass-choice,
@@ -935,6 +1026,10 @@ button.glass-choice {
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .glass-panel {
+    background-color: #0e1724;
+  }
+
   .glass-surface,
   html[data-glass="refract"] :is(.glass-dock, .glass-experience) {
     background-color: var(--glass-base);
@@ -944,6 +1039,7 @@ button.glass-choice {
 }
 
 @media (forced-colors: active) {
+  .glass-control-active,
   .glass-drawer [aria-current],
   .glass-choice:is([aria-current], [aria-pressed="true"], [data-preview]) {
     outline: 1px solid Highlight;
